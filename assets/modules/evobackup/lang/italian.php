@@ -123,3 +123,7 @@ $_lang['restore_safety_failed'] = 'Impossibile creare il backup di sicurezza del
 $_lang['protect_info'] = 'Le cartelle dei backup sono protette con .htaccess (Apache, LiteSpeed). Con nginx bisogna negare l\'accesso a queste cartelle nella configurazione del server, oppure indicare una cartella fuori dalla document root.';
 $_lang['extract_root_warning'] = 'La cartella di estrazione è la root del sito: estraendo un archivio i file del sito verranno sovrascritti!';
 $_lang['download_link'] = 'Scarica (serve il login al manager)';
+$_lang['db_driver_unsupported'] = 'Backup e ripristino del database funzionano solo con MySQL/MariaDB (questo sito usa: [+driver+]). Per il database usa il Backup Manager di Evolution.';
+$_lang['email_open_module'] = 'Apri il manager (Moduli > EvoBackup) per scaricarlo';
+$_lang['core_backup'] = 'Backup del core (Evo 3)';
+$_lang['whole_core'] = 'con vendor, senza storage: cache, log, sessioni';

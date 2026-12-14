@@ -18,6 +18,82 @@ if (!function_exists('evb_h')) {
     }
 
     /**
+     * Site setting, Evolution 1.4 ($modx->config) and 3.x (getConfig())
+     *
+     * @param object $modx
+     * @param string $name
+     * @param mixed $default
+     * @return mixed
+     */
+    function evb_cfg($modx, $name, $default = '')
+    {
+        if (method_exists($modx, 'getConfig')) {
+            // 1.4: value of $modx->config or false; 3.x: also core/custom/config/cms/settings
+            $v = $modx->getConfig($name);
+        } elseif (isset($modx->config) && is_array($modx->config)) {
+            $v = isset($modx->config[$name]) ? $modx->config[$name] : null;
+        } else {
+            $v = null;
+        }
+        return ($v === null || $v === false || $v === '') ? $default : $v;
+    }
+
+    /**
+     * Database connection settings, Evolution 1.4 (DBAPI) and 3.x (Laravel connection)
+     *
+     * @param object $modx
+     * @return array driver, host, port, socket, user, pass, dbase, charset, prefix
+     */
+    function evb_db_config($modx)
+    {
+        $db = method_exists($modx, 'getDatabase') ? $modx->getDatabase() : $modx->db;
+        // 3.x: Laravel connection (its $config has other keys: username, database...)
+        if (!method_exists($db, 'getConfig') && isset($db->config) && is_array($db->config) && isset($db->config['host'])) {
+            // 1.4.x
+            return array(
+                'driver'  => 'mysql',
+                'host'    => (string)$db->config['host'],
+                'port'    => '',
+                'socket'  => '',
+                'user'    => (string)$db->config['user'],
+                'pass'    => (string)$db->config['pass'],
+                'dbase'   => trim((string)$db->config['dbase'], '`'),
+                'charset' => (string)$db->config['charset'],
+                'prefix'  => (string)$db->config['table_prefix'],
+            );
+        }
+        // 3.x
+        $get = function ($k) use ($db) {
+            $v = $db->getConfig($k);
+            return ($v === null) ? '' : (string)$v;
+        };
+        return array(
+            'driver'  => strtolower($get('driver')),
+            'host'    => $get('host'),
+            'port'    => $get('port'),
+            'socket'  => $get('unix_socket'),
+            'user'    => $get('username'),
+            'pass'    => $get('password'),
+            'dbase'   => $get('database'),
+            'charset' => $get('charset'),
+            'prefix'  => $get('prefix'),
+        );
+    }
+
+    /**
+     * Manager language → language file (1.4: "italian", 3.x: "it")
+     *
+     * @param string $language
+     * @return string
+     */
+    function evb_lang_name($language)
+    {
+        $map = array('en' => 'english', 'it' => 'italian', 'nl' => 'nederlands', 'es' => 'spanish');
+        $language = strtolower((string)$language);
+        return isset($map[$language]) ? $map[$language] : $language;
+    }
+
+    /**
      * Language strings: english first, then the manager language
      * (missing strings stay in english). Does not touch the global $_lang.
      *
@@ -29,7 +105,7 @@ if (!function_exists('evb_h')) {
     {
         $_lang = array();
         include $dir . 'english.php';
-        $language = preg_replace('/[^a-z0-9_-]/i', '', (string)$language);
+        $language = preg_replace('/[^a-z0-9_-]/i', '', evb_lang_name($language));
         if ($language !== '' && $language !== 'english' && is_file($dir . $language . '.php')) {
             include $dir . $language . '.php';
         }
@@ -135,13 +211,36 @@ if (!function_exists('evb_h')) {
      */
     function evb_safe_file($dir, $name, $ext)
     {
-        if (!preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]*\.' . preg_quote($ext, '/') . '$/', $name)) {
+        $pattern = ($ext === 'sql') ? '\.sql(\.gz)?' : '\.' . preg_quote($ext, '/');
+        if (!preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]*' . $pattern . '$/', $name)) {
             return false;
         }
         if (strpos($name, '..') !== false || basename($name) !== $name) {
             return false;
         }
         return is_file($dir . $name) ? $name : false;
+    }
+
+    /**
+     * $name, or $name with _1, _2... before the extension if it already exists
+     *
+     * @param string $dir
+     * @param string $name
+     * @return string
+     */
+    function evb_unique_name($dir, $name)
+    {
+        if (!file_exists($dir . $name)) {
+            return $name;
+        }
+        $dot = strpos($name, '.');
+        $stem = ($dot === false) ? $name : substr($name, 0, $dot);
+        $ext = ($dot === false) ? '' : substr($name, $dot);
+        $i = 1;
+        while (file_exists($dir . $stem . '_' . $i . $ext)) {
+            $i++;
+        }
+        return $stem . '_' . $i . $ext;
     }
 
     /**
@@ -158,10 +257,7 @@ if (!function_exists('evb_h')) {
             return $list;
         }
         foreach ((array)@scandir($dir) as $f) {
-            if ($f === '.' || $f === '..' || strtolower(pathinfo($f, PATHINFO_EXTENSION)) !== $ext) {
-                continue;
-            }
-            if (evb_safe_file($dir, $f, $ext) === false) {
+            if ($f === '.' || $f === '..' || evb_safe_file($dir, $f, $ext) === false) {
                 continue;
             }
             $list[] = array('name' => $f, 'size' => (int)filesize($dir . $f), 'time' => (int)filemtime($dir . $f));
@@ -224,9 +320,10 @@ if (!function_exists('evb_h')) {
      * @param array $post
      * @param string $base
      * @param array $custom customfold1..5 values
+     * @param string $core Evo 3 core folder relative to the site root ('' on 1.4)
      * @return array
      */
-    function evb_selected_paths(array $post, $base, array $custom)
+    function evb_selected_paths(array $post, $base, array $custom, $core = '')
     {
         $mgr = defined('MGR_DIR') ? MGR_DIR : 'manager';
         $paths = array();
@@ -268,6 +365,25 @@ if (!function_exists('evb_h')) {
                 if ($on($field)) {
                     $paths[] = $base . $mgr . '/' . $p;
                 }
+            }
+        }
+
+        // Evo 3: core (storage is always excluded by the archiver), Blade views, .env
+        if ($core !== '') {
+            if ($on('dumpcore')) {
+                $paths[] = $base . $core;
+            } elseif ($on('dumpcoreconfig')) {
+                $paths[] = $base . $core . '/config';
+                $paths[] = $base . $core . '/custom';
+                $paths[] = $base . $core . '/composer.json';
+                $paths[] = $base . $core . '/composer.lock';
+            }
+            if ($on('dumpcoreconfig') || $on('dumpcore')) {
+                $paths[] = $base . '.env';
+                $paths[] = $base . 'config.php';
+            }
+            if ($on('dumpviews')) {
+                $paths[] = $base . 'views';
             }
         }
 
@@ -318,7 +434,13 @@ if (!function_exists('evb_h')) {
         if (function_exists('set_time_limit')) {
             @set_time_limit(0);
         }
-        $ctype = (substr($name, -4) === '.zip') ? 'application/zip' : 'application/sql';
+        if (substr($name, -4) === '.zip') {
+            $ctype = 'application/zip';
+        } elseif (substr($name, -3) === '.gz') {
+            $ctype = 'application/gzip';
+        } else {
+            $ctype = 'application/sql';
+        }
         header('Content-Type: ' . $ctype);
         header('Content-Disposition: attachment; filename="' . $name . '"');
         header('Content-Length: ' . filesize($path));
@@ -380,7 +502,7 @@ if (!function_exists('evb_h')) {
      *
      * @return array message
      */
-    function evb_send_email($modx, array $cfg, array $l, $moduleId, $file, $type)
+    function evb_send_email($modx, array $cfg, array $l, $moduleId, $file, $type, $evo3 = false)
     {
         $to = array();
         foreach (explode(',', $cfg['SendTo']) as $a) {
@@ -399,13 +521,21 @@ if (!function_exists('evb_h')) {
         if (!count($to)) {
             return array('alert', evb_h($l['email_failed']) . ' "' . evb_h($cfg['SendTo']) . '"');
         }
-        $managerUrl = defined('MODX_MANAGER_URL') ? MODX_MANAGER_URL : rtrim($modx->config['site_url'], '/') . '/' . MGR_DIR . '/';
-        $link = $managerUrl . evb_download_url('index.php?a=112&id=' . (int)$moduleId, $file, $type);
-        $siteName = (string)$modx->config['site_name'];
+        if (defined('EVO_MANAGER_URL')) {
+            $managerUrl = EVO_MANAGER_URL;
+        } elseif (defined('MODX_MANAGER_URL')) {
+            $managerUrl = MODX_MANAGER_URL;
+        } else {
+            $managerUrl = rtrim((string)evb_cfg($modx, 'site_url'), '/') . '/' . MGR_DIR . '/';
+        }
+        // Evo 3 rejects a=112 links without the CSRF token of the session: link to the manager
+        $link = $evo3 ? $managerUrl : $managerUrl . evb_download_url('index.php?a=112&id=' . (int)$moduleId, $file, $type);
+        $linkText = $evo3 ? $l['email_open_module'] : $l['download_link'];
+        $siteName = (string)evb_cfg($modx, 'site_name');
         $subject = str_replace(array("\r", "\n"), ' ', $siteName . ' ' . $cfg['emSubject']);
         $body = '<h1>' . evb_h($l['backup_successful']) . '</h1>'
             . '<p>' . evb_h($siteName) . ': <b>' . evb_h($file) . '</b></p>'
-            . '<p><a href="' . evb_h($link) . '">' . evb_h($l['download_link']) . '</a></p>';
+            . '<p><a href="' . evb_h($link) . '">' . evb_h($linkText) . '</a></p>';
         $params = array('to' => implode(',', $to), 'subject' => $subject, 'body' => $body);
         if (count($cc)) {
             $params['cc'] = implode(',', $cc);
@@ -423,27 +553,40 @@ if (!function_exists('evb_h')) {
     /**
      * Settings kept after a restore (same list as the Backup Manager of Evo)
      *
+     * @param mysqli $conn
+     * @param string $prefix
      * @return array
      */
-    function evb_get_path_settings($modx)
+    function evb_get_path_settings($conn, $prefix)
     {
         $keep = array();
-        $tbl = $modx->getFullTableName('system_settings');
-        $rs = $modx->db->select('setting_name, setting_value', $tbl, "setting_name IN ('rb_base_dir','filemanager_path','site_url','base_url')");
-        while ($row = $modx->db->getRow($rs)) {
-            $keep[$row['setting_name']] = $row['setting_value'];
+        $tbl = '`' . str_replace('`', '``', $prefix . 'system_settings') . '`';
+        try {
+            $rs = $conn->query("SELECT setting_name, setting_value FROM {$tbl} WHERE setting_name IN ('rb_base_dir','filemanager_path','site_url','base_url')");
+            if ($rs instanceof mysqli_result) {
+                while ($row = $rs->fetch_assoc()) {
+                    $keep[$row['setting_name']] = $row['setting_value'];
+                }
+                $rs->free();
+            }
+        } catch (Throwable $e) {
         }
         return $keep;
     }
 
     /**
+     * @param mysqli $conn
+     * @param string $prefix
      * @param array $keep
      */
-    function evb_restore_path_settings($modx, array $keep)
+    function evb_restore_path_settings($conn, $prefix, array $keep)
     {
-        $tbl = $modx->getFullTableName('system_settings');
+        $tbl = '`' . str_replace('`', '``', $prefix . 'system_settings') . '`';
         foreach ($keep as $k => $v) {
-            $modx->db->update(array('setting_value' => $modx->db->escape($v)), $tbl, "setting_name='" . $modx->db->escape($k) . "'");
+            try {
+                $conn->query("UPDATE {$tbl} SET setting_value='" . $conn->real_escape_string((string)$v) . "' WHERE setting_name='" . $conn->real_escape_string((string)$k) . "'");
+            } catch (Throwable $e) {
+            }
         }
     }
 
@@ -454,8 +597,8 @@ if (!function_exists('evb_h')) {
      */
     function evb_page($modx, array $l, $body, array $messages, $moduleId, $version = '')
     {
-        $charset = isset($modx->config['modx_charset']) ? $modx->config['modx_charset'] : 'UTF-8';
-        $theme = isset($modx->config['manager_theme']) ? preg_replace('/[^a-zA-Z0-9_-]/', '', $modx->config['manager_theme']) : 'default';
+        $charset = (string)evb_cfg($modx, 'modx_charset', 'UTF-8');
+        $theme = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)evb_cfg($modx, 'manager_theme', 'default'));
         $evtOut = $modx->invokeEvent('OnManagerMainFrameHeaderHTMLBlock');
         $headerBlock = is_array($evtOut) ? implode("\n", $evtOut) : '';
         $js = json_encode((string)$l['Processing_Backup']);
@@ -485,7 +628,7 @@ if (!function_exists('evb_h')) {
 <script src="../assets/modules/evobackup/js/evobackup.js' . $v . '"></script>
 <script>var evbProcessing = ' . $js . ';</script>
 <style>
-/* Evo 1.4 loads Font Awesome 5 (solid icons need weight 900); FontAwesome = 4.x fallback */
+/* Evo 1.4 and 3.x load Font Awesome 5 (solid icons need weight 900); FontAwesome = 4.x fallback */
 th[data-sort]{cursor:pointer;white-space:nowrap}
 th[data-sort]:after{font-family:"Font Awesome 5 Free","FontAwesome";font-weight:900;content:"\f0dc";padding-left:5px;color:#c8c8c8}
 th.sorting-desc:after{content:"\f0dd";color:#d9534f}

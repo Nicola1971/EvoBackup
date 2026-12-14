@@ -14,6 +14,7 @@ $sqlFiles = evb_list_files($evbSqlDir, 'sql');
 <input name="opcode" type="hidden" value="" />
 <input name="filename" type="hidden" value="" />
 <input name="evb_token" type="hidden" value="<?= evb_h($evbToken) ?>" />
+<?php if ($evbCsrf !== ''): ?><input name="_token" type="hidden" value="<?= evb_h($evbCsrf) ?>" /><?php endif; ?>
 
 <div class="tab-pane" id="evobackupPanes">
 <script>tpResources = new WebFXTabPane(document.getElementById('evobackupPanes'), true);</script>
@@ -81,7 +82,9 @@ $sqlFiles = evb_list_files($evbSqlDir, 'sql');
     <p class="info"><label><input type="checkbox" name="dumpmanager" value="1" class="UncheckReq UncheckMin checkAll" /> <b>/<?= evb_h($mgrDir) ?></b> (<?= evb_h($l['whole_manager']) ?>)</label></p>
     <div class="left">
       <h4><?= evb_h($l['only_those_manager_files']) ?></h4>
+<?php if (is_file($evbBase . $mgrDir . '/includes/config.inc.php')): ?>
       <label><input type="checkbox" name="dumpconfig" value="1" class="checkReq UncheckFull UncheckMin" /> /includes/config.inc.php</label> <span class="info">(<?= evb_h($l['manager_config_file']) ?>)</span><br />
+<?php endif; ?>
       <label><input type="checkbox" name="dumpmanhtaccess" value="1" class="UncheckReq UncheckMin UncheckFull" /> /.htaccess</label><br />
       <label><input type="checkbox" name="dumpthemes" value="1" class="UncheckReq UncheckMin UncheckFull" /> /media/style</label> <span class="info">(<?= evb_h($l['manager_themes']) ?>)</span><br />
       <label><input type="checkbox" name="dumpmframes" value="1" class="UncheckReq UncheckMin UncheckFull" /> /frames</label><br />
@@ -91,6 +94,14 @@ $sqlFiles = evb_list_files($evbSqlDir, 'sql');
       <label><input type="checkbox" name="dumpmactions" value="1" class="UncheckReq UncheckMin UncheckFull" /> /actions</label><br />
     </div>
   </div>
+<?php if ($evbCore !== ''): ?>
+  <div class="left" style="padding-right:25px;">
+    <h3><i class="fa fa-folder-open-o"></i> <?= evb_h($l['core_backup']) ?></h3>
+    <p class="info"><label><input type="checkbox" name="dumpcore" value="1" class="UncheckReq UncheckMin checkAll" /> <b>/<?= evb_h($evbCore) ?></b> (<?= evb_h($l['whole_core']) ?>)</label></p>
+    <label><input type="checkbox" name="dumpcoreconfig" value="1" class="checkReq checkAll UncheckMin" /> /<?= evb_h($evbCore) ?>/config, /<?= evb_h($evbCore) ?>/custom, .env</label> <span class="info">(<?= evb_h($l['manager_config_file']) ?>)</span><br />
+    <label><input type="checkbox" name="dumpviews" value="1" class="checkMin checkReq checkAll" checked="checked" /> /views</label> <span class="info">(Blade)</span><br />
+  </div>
+<?php endif; ?>
   <div class="border-top" style="clear:both"></div>
 
   <div class="left border-right" style="padding-right:25px;">

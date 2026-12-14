@@ -8,7 +8,7 @@
  * (whole file in memory, errors never checked).
  *
  * Works with the dumps of EvoBackup (old and new), AutoSnapshot and the
- * Backup Manager of Evolution (Mysqldumper).
+ * Backup Manager of Evolution (Mysqldumper), also gzip compressed (.sql.gz, Evo 3.6).
  */
 class EvoBackupImporter
 {
@@ -28,7 +28,8 @@ class EvoBackupImporter
      */
     public function statements($path)
     {
-        $fh = @fopen($path, 'rb');
+        $open = (substr($path, -3) === '.gz') ? 'compress.zlib://' . $path : $path;
+        $fh = @fopen($open, 'rb');
         if (!$fh) {
             throw new RuntimeException('Unable to open ' . $path);
         }

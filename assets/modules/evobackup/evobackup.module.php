@@ -1,6 +1,6 @@
 <?php
 /**
- * EvoBackup 2.0.0 for Evolution CMS 1.4.x (PHP 7.4 - 8.4)
+ * EvoBackup 2.0.0 for Evolution CMS 1.4.x and 3.x (PHP 7.4 - 8.4)
  *
  * Included by the module code (install/assets/modules/EvoBackup.tpl) inside
  * evalModule(): the module properties are local variables.
@@ -12,16 +12,16 @@ if (!defined('IN_MANAGER_MODE') || IN_MANAGER_MODE !== true) {
     die('<b>INCLUDE_ORDERING_ERROR</b><br /><br />Please use the EVO Content Manager instead of accessing this file directly.');
 }
 if (!isset($modx) || !is_object($modx)) {
-    $modx = evolutionCMS();
+    $modx = function_exists('evo') ? evo() : evolutionCMS();
 }
-
-$evbPath = MODX_BASE_PATH . 'assets/modules/evobackup/';
+$evbBasePath = defined('EVO_BASE_PATH') ? EVO_BASE_PATH : MODX_BASE_PATH;
+$evbPath = $evbBasePath . 'assets/modules/evobackup/';
 require_once $evbPath . 'classes/EvoBackupDumper.php';
 require_once $evbPath . 'classes/EvoBackupImporter.php';
 require_once $evbPath . 'classes/EvoBackupArchiver.php';
 require_once $evbPath . 'includes/functions.php';
 
-$evbLang = evb_load_lang($evbPath . 'lang/', isset($modx->config['manager_language']) ? $modx->config['manager_language'] : 'english');
+$evbLang = evb_load_lang($evbPath . 'lang/', evb_cfg($modx, 'manager_language', 'english'));
 
 if (!$modx->hasPermission('bk_manager')) {
     return evb_page($modx, $evbLang, '', array(array('alert', evb_h(isset($GLOBALS['_lang']['error_no_privileges']) ? $GLOBALS['_lang']['error_no_privileges'] : 'You do not have permission to use the Backup Manager.'))), 0);
@@ -49,21 +49,37 @@ for ($i = 1; $i <= 5; $i++) {
     $evbCfg['custom'][$i] = isset($$v) ? trim((string)$$v) : '';
 }
 
-$evbBase = rtrim(str_replace('\\', '/', MODX_BASE_PATH), '/') . '/';
+$evbBase = rtrim(str_replace('\\', '/', $evbBasePath), '/') . '/';
 $evbBackupDir = evb_resolve_dir($evbCfg['backup_dir'], $evbBase);
 $evbExtractDir = evb_resolve_dir($evbCfg['extract_dir'], $evbBase);
-if (!empty($modx->config['snapshot_path'])) {
-    $evbSqlDir = rtrim(str_replace('\\', '/', $modx->config['snapshot_path']), '/') . '/';
+if (evb_cfg($modx, 'snapshot_path') !== '') {
+    $evbSqlDir = rtrim(str_replace('\\', '/', (string)evb_cfg($modx, 'snapshot_path')), '/') . '/';
 } elseif (is_dir($evbBase . 'temp/backup/')) {
     $evbSqlDir = $evbBase . 'temp/backup/';
 } else {
     $evbSqlDir = $evbBase . 'assets/backup/';
 }
-$evbSiteName = trim(preg_replace('/[^a-zA-Z0-9]+/', '_', (string)$modx->config['site_name']), '_');
+$evbSiteTitle = (string)evb_cfg($modx, 'site_name');
+$evbSiteName = trim(preg_replace('/[^a-zA-Z0-9]+/', '_', $evbSiteTitle), '_');
 if ($evbSiteName === '') {
     $evbSiteName = 'evo';
 }
+// Evo 3: core folder inside the site root (relative path), '' on 1.4 or when moved outside
+$evbCore = '';
+if (defined('EVO_CORE_PATH')) {
+    $cp = rtrim(str_replace('\\', '/', (string)realpath(EVO_CORE_PATH)), '/');
+    $bp = rtrim(str_replace('\\', '/', (string)realpath($evbBase)), '/');
+    if ($cp !== '' && $bp !== '' && strpos($cp, $bp . '/') === 0) {
+        $evbCore = substr($cp, strlen($bp) + 1);
+    }
+}
 $evbUrl = 'index.php?a=112&id=' . $evbModuleId;
+// Evo 3.5.8+: every request to a=112 (GET too) must carry the manager CSRF token
+$evbIsEvo3 = defined('EVO_CORE_PATH');
+$evbCsrf = (function_exists('csrf_token') && $evbIsEvo3) ? (string)csrf_token() : '';
+if ($evbCsrf !== '') {
+    $evbUrl .= '&_token=' . rawurlencode($evbCsrf);
+}
 $evbMessages = array();
 
 // messages saved before the redirect (POST -> redirect -> GET)
@@ -84,6 +100,10 @@ foreach (array($evbBackupDir, $evbSqlDir) as $dir) {
         $evbDirErrors[] = $err;
     }
 }
+
+// database: MySQL / MariaDB only (Evo 3 can also run on PostgreSQL or SQLite)
+$dbCfg = evb_db_config($modx);
+$dbSupported = in_array($dbCfg['driver'], array('mysql', 'mariadb'), true);
 
 // ------------------------------------------------------------------ download (GET)
 if (isset($_GET['evb_dl'], $_GET['evb_type'])) {
@@ -107,14 +127,6 @@ if ($opcode !== '') {
         $result[] = array('alert', implode('<br>', $evbDirErrors));
     } else {
         $filename = isset($_POST['filename']) ? (string)$_POST['filename'] : '';
-        $dbCfg = array(
-            'host'    => $modx->db->config['host'],
-            'user'    => $modx->db->config['user'],
-            'pass'    => $modx->db->config['pass'],
-            'dbase'   => $modx->db->config['dbase'],
-            'charset' => $modx->db->config['charset'],
-            'prefix'  => $modx->db->config['table_prefix'],
-        );
         $skipData = $evbCfg['dump_logs'] ? array() : array($dbCfg['prefix'] . 'event_log', $dbCfg['prefix'] . 'manager_log');
         $username = isset($_SESSION['mgrShortname']) ? (string)$_SESSION['mgrShortname'] : '';
         $userSlug = trim(preg_replace('/[^a-zA-Z0-9_-]+/', '_', $username), '_');
@@ -127,10 +139,10 @@ if ($opcode !== '') {
                     break;
                 }
                 evb_raise_limits($evbCfg['zip_t_limit'], $evbCfg['zip_m_limit']);
-                $paths = evb_selected_paths($_POST, $evbBase, $evbCfg['custom']);
-                $withDb = !empty($_POST['dumpdbase']);
+                $paths = evb_selected_paths($_POST, $evbBase, $evbCfg['custom'], $evbCore);
+                $withDb = !empty($_POST['dumpdbase']) && $dbSupported;
                 $stamp = date('Y-m-d-His');
-                $archive = $evbSiteName . '_' . $stamp . ($withDb ? '_db' : '') . '.zip';
+                $archive = evb_unique_name($evbBackupDir, $evbSiteName . '_' . $stamp . ($withDb ? '_db' : '') . '.zip');
                 $extra = array();
                 $tmpSql = '';
                 $dbStats = null;
@@ -141,12 +153,16 @@ if ($opcode !== '') {
                         $dumper = new EvoBackupDumper($dbCfg);
                         $dbStats = $dumper->dumpToFile($tmpSql, array(
                             'skip_data'   => $skipData,
-                            'generator'   => (string)$modx->config['site_name'],
+                            'generator'   => $evbSiteTitle,
                             'description' => 'EvoBackup ' . $evbVersion . ' - ' . $username,
                         ));
                         $extra[$evbSiteName . '_' . $stamp . '.sql'] = $tmpSql;
                     }
-                    $archiver = new EvoBackupArchiver($evbBase, array($evbBackupDir, $evbExtractDir !== $evbBase ? $evbExtractDir : ''));
+                    $archiver = new EvoBackupArchiver($evbBase, array(
+                        $evbBackupDir,
+                        $evbExtractDir !== $evbBase ? $evbExtractDir : '',
+                        $evbCore !== '' ? $evbBase . $evbCore . '/storage' : '', // Evo 3 cache, logs, sessions
+                    ));
                     $zipStats = $archiver->create($evbBackupDir . $archive, $paths, $extra);
                     if ($tmpSql !== '') {
                         @unlink($tmpSql);
@@ -163,7 +179,7 @@ if ($opcode !== '') {
                     $result[] = array('success', $msg);
                     $modx->logEvent(0, 1, 'Archive created: ' . evb_h($archive) . ' (' . $zipStats['files'] . ' files, ' . evb_size($zipStats['bytes']) . ')', 'EvoBackup');
                     if ($evbCfg['sendEmail']) {
-                        $result[] = evb_send_email($modx, $evbCfg, $evbLang, $evbModuleId, $archive, 'zip');
+                        $result[] = evb_send_email($modx, $evbCfg, $evbLang, $evbModuleId, $archive, 'zip', $evbIsEvo3);
                     }
                 } catch (Throwable $e) {
                     if ($tmpSql !== '') {
@@ -177,13 +193,17 @@ if ($opcode !== '') {
 
             // ---------------------------------------------- database only
             case 'onlydbase':
+                if (!$dbSupported) {
+                    $result[] = array('alert', evb_h(evb_ph($evbLang['db_driver_unsupported'], array('driver' => $dbCfg['driver']))));
+                    break;
+                }
                 evb_raise_limits($evbCfg['db_t_limit'], $evbCfg['db_m_limit']);
-                $sqlName = date('Y-m-d_H-i-s') . '_evobackup' . ($userSlug !== '' ? '_' . $userSlug : '') . '.sql';
+                $sqlName = evb_unique_name($evbSqlDir, date('Y-m-d_H-i-s') . '_evobackup' . ($userSlug !== '' ? '_' . $userSlug : '') . '.sql');
                 try {
                     $dumper = new EvoBackupDumper($dbCfg);
                     $dbStats = $dumper->dumpToFile($evbSqlDir . $sqlName, array(
                         'skip_data'   => $skipData,
-                        'generator'   => (string)$modx->config['site_name'],
+                        'generator'   => $evbSiteTitle,
                         'description' => 'EvoBackup ' . $evbVersion . ' - ' . $username,
                     ));
                     $result[] = array('success', '<h2><i class="fa fa-info-circle"></i> ' . evb_h($evbLang['backupdb_successful']) . '</h2>'
@@ -191,7 +211,7 @@ if ($opcode !== '') {
                         . '<p><i class="fa fa-database"></i> ' . evb_h(evb_ph($evbLang['db_summary'], array('tables' => $dbStats['tables'], 'rows' => $dbStats['rows'], 'size' => evb_size($dbStats['bytes'])))) . '</p>');
                     $modx->logEvent(0, 1, 'Database backup created: ' . evb_h($sqlName) . ' (' . evb_size($dbStats['bytes']) . ')', 'EvoBackup');
                     if ($evbCfg['sendEmail']) {
-                        $result[] = evb_send_email($modx, $evbCfg, $evbLang, $evbModuleId, $sqlName, 'sql');
+                        $result[] = evb_send_email($modx, $evbCfg, $evbLang, $evbModuleId, $sqlName, 'sql', $evbIsEvo3);
                     }
                 } catch (Throwable $e) {
                     $result[] = array('alert', evb_h($evbLang['unable_to_backup_db']) . ': ' . evb_h($e->getMessage()));
@@ -258,30 +278,42 @@ if ($opcode !== '') {
                     $result[] = array('alert', evb_h($evbLang['invalid_file']) . ': <b>' . evb_h($filename) . '</b>');
                     break;
                 }
-                if ($modx->getLockedElements() !== array()) {
+                if (!$dbSupported) {
+                    $result[] = array('alert', evb_h(evb_ph($evbLang['db_driver_unsupported'], array('driver' => $dbCfg['driver']))));
+                    break;
+                }
+                $locked = $modx->getLockedElements();
+                if (is_array($locked) && count($locked)) {
                     $result[] = array('alert', evb_h($evbLang['restore_locked']));
                     break;
                 }
                 evb_raise_limits($evbCfg['db_t_limit'], $evbCfg['db_m_limit']);
                 // 1. safety backup of the current database
-                $safetyName = date('Y-m-d_H-i-s') . '_evobackup_before-restore.sql';
+                $safetyName = evb_unique_name($evbSqlDir, date('Y-m-d_H-i-s') . '_evobackup_before-restore.sql');
                 try {
                     $dumper = new EvoBackupDumper($dbCfg);
                     $dumper->dumpToFile($evbSqlDir . $safetyName, array(
                         'skip_data'   => $skipData,
-                        'generator'   => (string)$modx->config['site_name'],
+                        'generator'   => $evbSiteTitle,
                         'description' => 'EvoBackup ' . $evbVersion . ' - before restoring ' . $file,
                     ));
                 } catch (Throwable $e) {
                     $result[] = array('alert', evb_h($evbLang['restore_safety_failed']) . ': ' . evb_h($e->getMessage()));
                     break;
                 }
-                // 2. settings that depend on the server (same as the Backup Manager of Evo)
-                $keep = evb_get_path_settings($modx);
-                // 3. import
+                // 2. import with its own connection; the settings that depend on the
+                //    server are kept (same as the Backup Manager of Evo)
+                try {
+                    $conn = EvoBackupDumper::open($dbCfg);
+                } catch (Throwable $e) {
+                    $result[] = array('alert', evb_h($e->getMessage()));
+                    break;
+                }
+                $keep = evb_get_path_settings($conn, $dbCfg['prefix']);
                 $importer = new EvoBackupImporter();
-                $res = $importer->import($modx->db->conn, $evbSqlDir . $file);
-                evb_restore_path_settings($modx, $keep);
+                $res = $importer->import($conn, $evbSqlDir . $file);
+                evb_restore_path_settings($conn, $dbCfg['prefix'], $keep);
+                $conn->close();
                 $modx->clearCache('full');
                 if (count($res['errors'])) {
                     $result[] = array('alert', '<b>' . evb_h($evbLang['restore_failed']) . '</b> (' . evb_h($file) . ')<br>' . evb_h(implode("\n", $res['errors']))
@@ -306,6 +338,9 @@ foreach ($evbDirErrors as $err) {
 }
 if (!class_exists('ZipArchive')) {
     $evbMessages[] = array('alert', evb_h($evbLang['zip_missing']));
+}
+if (!$dbSupported) {
+    $evbMessages[] = array('alert', evb_h(evb_ph($evbLang['db_driver_unsupported'], array('driver' => $dbCfg['driver']))));
 }
 if ($evbExtractDir === $evbBase) {
     $evbMessages[] = array('alert', '<i class="fa fa-exclamation-triangle"></i> ' . evb_h($evbLang['extract_root_warning']));

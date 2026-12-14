@@ -123,3 +123,7 @@ $_lang['restore_safety_failed'] = 'Unable to create the safety backup of the cur
 $_lang['protect_info'] = 'Backup folders are protected with .htaccess (Apache, LiteSpeed). On nginx, deny access to these folders in the server configuration, or set a folder outside the document root.';
 $_lang['extract_root_warning'] = 'The extract folder is the site root: extracting an archive will overwrite the files of the site!';
 $_lang['download_link'] = 'Download (manager login required)';
+$_lang['db_driver_unsupported'] = 'Database backup and restore work with MySQL/MariaDB only (this site uses: [+driver+]). Use the Backup Manager of Evolution for the database.';
+$_lang['email_open_module'] = 'Open the manager (Modules > EvoBackup) to download it';
+$_lang['core_backup'] = 'Core Backup (Evo 3)';
+$_lang['whole_core'] = 'with vendor, without storage: cache, logs, sessions';

@@ -1,8 +1,9 @@
-# EvoBackup 2.0.0 for Evolution CMS 1.4.x
+# EvoBackup 2.0.0 for Evolution CMS 1.4.x and 3.x
 
 Backup Evo files and database into .zip archives, manage and restore .sql backups.
 
-Requires Evolution CMS 1.4.x, PHP 7.4 – 8.4, PHP `zip` extension (ZipArchive), `mysqli`.
+Requires Evolution CMS 1.4.x or 3.x (tested on 1.4.37 and 3.5.12), PHP 7.4 – 8.4, PHP `zip` extension (ZipArchive), `mysqli`.
+The same package works on both versions.
 
 ![evobackup-134](https://user-images.githubusercontent.com/7342798/35193805-7439cc4a-fea8-11e7-9ea5-1fd166f1f40f.jpg)
 
@@ -47,6 +48,17 @@ Requires Evolution CMS 1.4.x, PHP 7.4 – 8.4, PHP `zip` extension (ZipArchive),
   (1.3.x excluded every table with "log" in the name, ie `blog_posts`).
 * Memory limit is only raised, never lowered. The module no longer overwrites the `$_lang`
   of the manager. Reloading the page after an action does not repeat it.
+
+## Evolution 3.x
+
+* Database backup and restore: MySQL / MariaDB only. On PostgreSQL or SQLite the file archives
+  work, the database must be saved with the Backup Manager of Evo.
+* Extra options: whole `core` folder (with `vendor`; `core/storage` – cache, logs, sessions – is
+  never included), `core/config` + `core/custom` + `.env` (configuration), `views` (Blade).
+* Since 3.5.8 every manager request to a module must carry the CSRF token: links and forms of
+  the module add it. For the same reason the email does not contain a direct download link on
+  Evo 3, only the file name and a link to the manager.
+* `.sql.gz` snapshots (Evo 3.6) are listed, downloaded and restored.
 
 ## Setup
 

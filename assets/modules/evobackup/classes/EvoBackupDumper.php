@@ -31,6 +31,8 @@ class EvoBackupDumper
     {
         $this->cfg = array_merge(array(
             'host'    => 'localhost',
+            'port'    => '',
+            'socket'  => '',
             'user'    => '',
             'pass'    => '',
             'dbase'   => '',
@@ -44,25 +46,54 @@ class EvoBackupDumper
     }
 
     /**
+     * Opens a mysqli connection.
+     * $cfg: host (may be "host:port" or "host:/socket"), port, socket, user, pass, dbase, charset
+     *
+     * @param array $cfg
      * @return mysqli
      * @throws RuntimeException
      */
-    protected function connect()
+    public static function open(array $cfg)
     {
-        $host = explode(':', (string)$this->cfg['host'], 2);
-        $port = (isset($host[1]) && ctype_digit($host[1])) ? (int)$host[1] : null;
-        $socket = (isset($host[1]) && !ctype_digit($host[1])) ? $host[1] : null;
+        $host = isset($cfg['host']) ? (string)$cfg['host'] : 'localhost';
+        $port = (isset($cfg['port']) && (string)$cfg['port'] !== '') ? (int)$cfg['port'] : null;
+        $socket = (isset($cfg['socket']) && (string)$cfg['socket'] !== '') ? (string)$cfg['socket'] : null;
+        $parts = explode(':', $host, 2);
+        if (isset($parts[1])) {
+            $host = $parts[0];
+            if (ctype_digit($parts[1])) {
+                $port = (int)$parts[1];
+            } elseif ($parts[1] !== '') {
+                $socket = $parts[1];
+            }
+        }
+        $dbase = trim((string)(isset($cfg['dbase']) ? $cfg['dbase'] : ''), '`');
         try {
-            $conn = new mysqli($host[0], $this->cfg['user'], $this->cfg['pass'], $this->cfg['dbase'], $port, $socket);
+            $conn = new mysqli($host, (string)$cfg['user'], (string)$cfg['pass'], $dbase, $port, $socket);
         } catch (Throwable $e) {
             throw new RuntimeException('Database connection failed: ' . $e->getMessage());
         }
         if ($conn->connect_error) {
             throw new RuntimeException('Database connection failed: ' . $conn->connect_error);
         }
-        if (!$conn->set_charset($this->cfg['charset'])) {
+        $charset = (isset($cfg['charset']) && (string)$cfg['charset'] !== '') ? (string)$cfg['charset'] : 'utf8mb4';
+        try {
+            if (!$conn->set_charset($charset)) {
+                $conn->set_charset('utf8');
+            }
+        } catch (Throwable $e) {
             $conn->set_charset('utf8');
         }
+        return $conn;
+    }
+
+    /**
+     * @return mysqli
+     * @throws RuntimeException
+     */
+    protected function connect()
+    {
+        $conn = self::open($this->cfg);
         $this->query($conn, "SET time_zone = '+00:00'");
         $this->query($conn, "SET SESSION sql_mode = ''");
         $this->query($conn, "SET SQL_QUOTE_SHOW_CREATE = 1");
