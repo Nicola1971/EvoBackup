@@ -5,7 +5,8 @@ Backup Evo files and database into .zip archives, manage and restore .sql backup
 Requires Evolution CMS 1.4.x or 3.x (tested on 1.4.37 and 3.5.12), PHP 7.4 – 8.4, PHP `zip` extension (ZipArchive), `mysqli`.
 The same package works on both versions.
 
-![evobackup-134](https://user-images.githubusercontent.com/7342798/35193805-7439cc4a-fea8-11e7-9ea5-1fd166f1f40f.jpg)
+<img width="1400" height="671" alt="evobackup-v2" src="https://github.com/user-attachments/assets/996ffc2c-b16e-400f-9fea-bc3ee679173e" />
+
 
 ## Features
 
