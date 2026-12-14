@@ -1,6 +1,6 @@
 <?php
 /**
- * EvoBackup 2.0.0 for Evolution CMS 1.4.x and 3.x (PHP 7.4 - 8.4)
+ * EvoBackup 2.0.1 for Evolution CMS 1.4.x and 3.x (PHP 7.4 - 8.4)
  *
  * Included by the module code (install/assets/modules/EvoBackup.tpl) inside
  * evalModule(): the module properties are local variables.
@@ -32,7 +32,7 @@ if (!$modx->hasPermission('bk_manager')) {
 }
 
 // ------------------------------------------------------------------ settings
-$evbVersion = '2.0.0';
+$evbVersion = '2.0.1';
 $evbModuleId = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 $evbCfg = array(
     'backup_dir'  => isset($backup_dir) ? (string)$backup_dir : '_evobackup_archives/',
