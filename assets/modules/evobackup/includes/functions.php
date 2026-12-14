@@ -81,6 +81,55 @@ if (!function_exists('evb_h')) {
     }
 
     /**
+     * After a long operation (zip, dump, restore) the connection of Evo may have
+     * been closed by the server (wait_timeout: "MySQL server has gone away").
+     * Checks it and, if lost, makes Evo reconnect before the next query
+     * (logEvent, clearCache...).
+     *
+     * @param object $modx
+     */
+    function evb_db_alive($modx)
+    {
+        // Evo 1.4: DBAPI with mysqli in $modx->db->conn, query() reconnects when conn is null
+        if (isset($modx->db) && is_object($modx->db) && property_exists($modx->db, 'conn')) {
+            $conn = $modx->db->conn;
+            if ($conn instanceof mysqli) {
+                $ok = false;
+                try {
+                    $rs = @$conn->query('SELECT 1');
+                    $ok = ($rs !== false);
+                    if ($rs instanceof mysqli_result) {
+                        $rs->free();
+                    }
+                } catch (Throwable $e) {
+                    $ok = false;
+                }
+                if (!$ok) {
+                    try {
+                        @$conn->close();
+                    } catch (Throwable $e) {
+                    }
+                    $modx->db->conn = null;
+                }
+            }
+            return;
+        }
+        // Evo 3: Laravel connection
+        try {
+            $db = method_exists($modx, 'getDatabase') ? $modx->getDatabase() : null;
+            if ($db && method_exists($db, 'getConnection')) {
+                $connection = $db->getConnection();
+                try {
+                    $connection->select('SELECT 1');
+                } catch (Throwable $e) {
+                    $connection->reconnect();
+                }
+            }
+        } catch (Throwable $e) {
+        }
+    }
+
+    /**
      * Manager language → language file
      * Evo 1.4: english, english-british, italian, german, spanish(-utf8), francais(-utf8),
      *          nederlands(-utf8), russian(-UTF8), ukrainian

@@ -181,11 +181,13 @@ if ($opcode !== '') {
                         $msg .= '<p><b>' . evb_h($evbLang['files_skipped']) . ':</b><br>' . evb_h(implode(', ', array_slice($zipStats['skipped'], 0, 50))) . (count($zipStats['skipped']) > 50 ? ' ...' : '') . '</p>';
                     }
                     $result[] = array('success', $msg);
+                    evb_db_alive($modx);
                     $modx->logEvent(0, 1, 'Archive created: ' . evb_h($archive) . ' (' . $zipStats['files'] . ' files, ' . evb_size($zipStats['bytes']) . ')', 'EvoBackup');
                     if ($evbCfg['sendEmail']) {
                         $result[] = evb_send_email($modx, $evbCfg, $evbLang, $evbModuleId, $archive, 'zip', $evbIsEvo3);
                     }
                 } catch (Throwable $e) {
+                    evb_db_alive($modx);
                     if ($tmpSql !== '') {
                         @unlink($tmpSql);
                     }
@@ -213,11 +215,13 @@ if ($opcode !== '') {
                     $result[] = array('success', '<h2><i class="fa fa-info-circle"></i> ' . evb_h($evbLang['backupdb_successful']) . '</h2>'
                         . evb_download_box($evbUrl, $sqlName, 'sql', $evbSqlDir, $evbLang)
                         . '<p><i class="fa fa-database"></i> ' . evb_h(evb_ph($evbLang['db_summary'], array('tables' => $dbStats['tables'], 'rows' => $dbStats['rows'], 'size' => evb_size($dbStats['bytes'])))) . '</p>');
+                    evb_db_alive($modx);
                     $modx->logEvent(0, 1, 'Database backup created: ' . evb_h($sqlName) . ' (' . evb_size($dbStats['bytes']) . ')', 'EvoBackup');
                     if ($evbCfg['sendEmail']) {
                         $result[] = evb_send_email($modx, $evbCfg, $evbLang, $evbModuleId, $sqlName, 'sql', $evbIsEvo3);
                     }
                 } catch (Throwable $e) {
+                    evb_db_alive($modx);
                     $result[] = array('alert', evb_h($evbLang['unable_to_backup_db']) . ': ' . evb_h($e->getMessage()));
                     $modx->logEvent(0, 3, evb_h($e->getMessage()), 'EvoBackup');
                 }
@@ -264,6 +268,7 @@ if ($opcode !== '') {
                     // ZipArchive::extractTo() removes "../" from the names
                     $ok = $zip->extractTo($target);
                     $zip->close();
+                    evb_db_alive($modx);
                     if ($ok) {
                         $result[] = array('success', '<h2><i class="fa fa-info-circle"></i> ' . evb_h($evbLang['archive_extracted']) . '</h2><p><b>' . evb_h($file) . '</b> &rarr; <b>' . evb_h($target) . '</b></p>');
                         $modx->logEvent(0, 1, 'Extracted: ' . evb_h($file) . ' to ' . evb_h($target), 'EvoBackup');
@@ -318,6 +323,7 @@ if ($opcode !== '') {
                 $res = $importer->import($conn, $evbSqlDir . $file);
                 evb_restore_path_settings($conn, $dbCfg['prefix'], $keep);
                 $conn->close();
+                evb_db_alive($modx);
                 $modx->clearCache('full');
                 if (count($res['errors'])) {
                     $result[] = array('alert', '<b>' . evb_h($evbLang['restore_failed']) . '</b> (' . evb_h($file) . ')<br>' . evb_h(implode("\n", $res['errors']))
