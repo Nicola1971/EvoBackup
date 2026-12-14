@@ -110,8 +110,12 @@ configuration, or use a backup folder outside the document root.
 * styles improvements and various fixes by [@pmfx](https://github.com/pmfx)
 
 ## Available Languages
-* english, italian
-* nederlands by [@fourroses666](https://github.com/fourroses666)
-* spanish by [@risingisland](https://github.com/risingisland)
 
-(new 2.0.0 strings fall back to english in nederlands and spanish)
+English, Italian, German, Spanish, French, Dutch, Russian, Ukrainian.
+The language follows the manager language, with both naming styles:
+Evo 1.4 (`english`, `italian`, `german`, `spanish`, `francais`, `nederlands`, `russian`, `ukrainian`,
+also with `-utf8`) and Evo 3 (`en`, `it`, `de`, `es`, `fr`, `nl`, `ru`, `uk`).
+Other languages use English. Missing strings in a language file fall back to English.
+
+* nederlands by [@fourroses666](https://github.com/fourroses666) (2.0.0 strings added)
+* spanish by [@risingisland](https://github.com/risingisland) (2.0.0 strings added)

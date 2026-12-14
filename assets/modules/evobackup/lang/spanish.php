@@ -21,7 +21,7 @@
 //
 
 $_lang['modulename'] = 'EvoBackup';
-$_lang['backup'] = 'backup';
+$_lang['backup'] = 'copia de seguridad';
 $_lang["bk_manager"] = 'Gestor copias de seguridad';
 $_lang['TabManageBackup'] = 'Gestionar archivos de copias de seguridad';
 $_lang['TabMODxBackup'] = 'Gestionar copias de seguridad de bases de datos';
@@ -102,4 +102,27 @@ $_lang['extract_folder'] = 'Carpeta de Extraer';
 $_lang['extract_zip_info'] = 'Restaurar una copia de seguridad del archivo, en la raíz del sitio, sobrescribirá todos los archivos existentes. ¡Esta acción puede ser muy peligrosa!';
 $_lang['restore_sql_confirm'] = '¿Seguro que quieres restaurar?';
 $_lang['restore_sql_info'] = 'Restaurar la copia de seguridad de .sql sobrescribirá todos los datos de base de datos existentes. ¡Esta acción puede ser muy peligrosa!';
-$_lang['Processing_Backup'] = 'Backup in Progress. Please Wait';
+$_lang['Processing_Backup'] = 'Copia de seguridad en curso. Espere, por favor';
+// 2.0.0
+$_lang['invalid_request'] = 'Solicitud no válida o caducada. Recargue el módulo e inténtelo de nuevo.';
+$_lang['invalid_file'] = 'Archivo no encontrado o no permitido';
+$_lang['zip_missing'] = 'La extensión PHP zip (ZipArchive) no está instalada: no se pueden crear ni extraer archivos comprimidos.';
+$_lang['unable_to_create_dir'] = 'No se puede crear el directorio';
+$_lang['snapshot_folder'] = 'Carpeta de las copias de la base de datos';
+$_lang['backup_summary'] = '[+files+] archivos, [+size+]';
+$_lang['db_summary'] = '[+tables+] tablas, [+rows+] filas, [+size+]';
+$_lang['files_skipped'] = 'Archivos o carpetas no legibles (no incluidos)';
+$_lang['email_sent'] = 'Correo enviado a';
+$_lang['email_failed'] = 'No se pudo enviar el correo a';
+$_lang['restore_locked'] = 'Algunos recursos o elementos están abiertos para edición. Ciérrelos (o pida a los demás usuarios que salgan) antes de restaurar.';
+$_lang['restore_safety'] = 'Antes de restaurar se ha guardado una copia de la base de datos actual';
+$_lang['restore_failed'] = 'Restauración interrumpida: error en el archivo SQL';
+$_lang['restore_statements'] = 'Instrucciones SQL ejecutadas';
+$_lang['restore_safety_failed'] = 'No se pudo crear la copia de seguridad de la base de datos actual: restauración cancelada';
+$_lang['protect_info'] = 'Las carpetas de copias están protegidas con .htaccess (Apache, LiteSpeed). En nginx hay que denegar el acceso a estas carpetas en la configuración del servidor, o usar una carpeta fuera de la raíz web.';
+$_lang['extract_root_warning'] = 'La carpeta de extracción es la raíz del sitio: al extraer un archivo se sobrescribirán los archivos del sitio.';
+$_lang['download_link'] = 'Descargar (requiere acceso al manager)';
+$_lang['db_driver_unsupported'] = 'La copia y la restauración de la base de datos solo funcionan con MySQL/MariaDB (este sitio usa: [+driver+]). Para la base de datos use el Backup Manager de Evolution.';
+$_lang['email_open_module'] = 'Abra el manager (Módulos > EvoBackup) para descargarla';
+$_lang['core_backup'] = 'Copia del core (Evo 3)';
+$_lang['whole_core'] = 'con vendor, sin storage: caché, registros, sesiones';

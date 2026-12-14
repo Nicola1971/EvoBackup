@@ -22,6 +22,10 @@ require_once $evbPath . 'classes/EvoBackupArchiver.php';
 require_once $evbPath . 'includes/functions.php';
 
 $evbLang = evb_load_lang($evbPath . 'lang/', evb_cfg($modx, 'manager_language', 'english'));
+if (defined('EVO_CORE_PATH')) {
+    // Evo 3: AutoSnapshot for 3.x
+    $evbLang['sql_backup_help'] = str_replace('AutoSnapshot1.4.x', 'AutoSnapshot3.x', $evbLang['sql_backup_help']);
+}
 
 if (!$modx->hasPermission('bk_manager')) {
     return evb_page($modx, $evbLang, '', array(array('alert', evb_h(isset($GLOBALS['_lang']['error_no_privileges']) ? $GLOBALS['_lang']['error_no_privileges'] : 'You do not have permission to use the Backup Manager.'))), 0);

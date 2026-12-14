@@ -81,15 +81,23 @@ if (!function_exists('evb_h')) {
     }
 
     /**
-     * Manager language → language file (1.4: "italian", 3.x: "it")
+     * Manager language → language file
+     * Evo 1.4: english, english-british, italian, german, spanish(-utf8), francais(-utf8),
+     *          nederlands(-utf8), russian(-UTF8), ukrainian
+     * Evo 3.x: en, it, de, es, fr, nl, ru, uk
      *
      * @param string $language
      * @return string
      */
     function evb_lang_name($language)
     {
-        $map = array('en' => 'english', 'it' => 'italian', 'nl' => 'nederlands', 'es' => 'spanish');
-        $language = strtolower((string)$language);
+        $language = strtolower(trim((string)$language));
+        $language = preg_replace('/-utf-?8$/', '', $language);
+        $map = array(
+            'en' => 'english', 'english-british' => 'english', 'it' => 'italian', 'de' => 'german',
+            'es' => 'spanish', 'fr' => 'francais', 'french' => 'francais', 'nl' => 'nederlands',
+            'dutch' => 'nederlands', 'ru' => 'russian', 'uk' => 'ukrainian', 'ua' => 'ukrainian',
+        );
         return isset($map[$language]) ? $map[$language] : $language;
     }
 
