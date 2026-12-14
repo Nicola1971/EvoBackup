@@ -229,15 +229,22 @@ class EvoBackupDumper
                 if (!$row || !isset($row[1])) {
                     throw new RuntimeException('SHOW CREATE TABLE returned nothing for ' . $table);
                 }
+                $noData = in_array($table, $skipData, true);
                 $out = $nl . '#' . $nl . '# Table structure for table ' . $qt . $nl . '#' . $nl . $nl;
-                $out .= 'DROP TABLE IF EXISTS ' . $qt . ';' . $nl;
-                // a CREATE TABLE never contains a raw ";\n", but COMMENTs may contain newlines
-                $out .= $row[1] . ';' . $nl . $nl;
+                if ($noData) {
+                    // data not included: on restore the table is created only if missing,
+                    // the current rows (ie the event log of the site) are kept
+                    $out .= preg_replace('/^CREATE TABLE /', 'CREATE TABLE IF NOT EXISTS ', $row[1], 1) . ';' . $nl . $nl;
+                    $out .= '# Data of ' . $qt . ' not included' . $nl;
+                } else {
+                    $out .= 'DROP TABLE IF EXISTS ' . $qt . ';' . $nl;
+                    // a CREATE TABLE never contains a raw ";\n", but COMMENTs may contain newlines
+                    $out .= $row[1] . ';' . $nl . $nl;
+                }
                 $this->write($fh, $out);
                 $stats['tables']++;
 
-                if (in_array($table, $skipData, true)) {
-                    $this->write($fh, '# Data of ' . $qt . ' not included' . $nl);
+                if ($noData) {
                     continue;
                 }
 

@@ -45,7 +45,10 @@ The same package works on both versions.
   `filemanager_path` (like the Backup Manager of Evo) and clears the cache.
   Dumps of EvoBackup 1.3.x can still be restored.
 * "Dump logs tables" = no: excludes the data of `event_log` and `manager_log` only
-  (1.3.x excluded every table with "log" in the name, ie `blog_posts`).
+  (1.3.x excluded every table with "log" in the name, ie `blog_posts`). For these two tables the
+  dump contains only `CREATE TABLE IF NOT EXISTS`: a restore keeps the current logs of the site
+  (and creates the tables if missing). With "yes" logs are saved and restored like the other tables.
+  This is why the .sql is smaller than an Evo snapshot or an AutoSnapshot backup: no data is missing.
 * Memory limit is only raised, never lowered. The module no longer overwrites the `$_lang`
   of the manager. Reloading the page after an action does not repeat it.
 
@@ -90,7 +93,7 @@ The same package works on both versions.
 | Extract zip archive Directory | `_extract/` | empty = site root (extracting overwrites the site files!) |
 | ZIP / DB time limit | 600 | seconds |
 | ZIP / DB memory limit | 256M | only raised |
-| Dump logs tables | false | data of event_log and manager_log |
+| Dump logs tables | false | data of event_log and manager_log (false: restore keeps the current logs) |
 | Custom file or folder 1–5 | | relative to the site root |
 | Send download backup link, Send to, CC, Subject | no | |
 
