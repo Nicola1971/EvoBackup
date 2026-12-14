@@ -76,10 +76,9 @@ $_lang['help_light_backup'] = '<p>Questo backup include solo i file necessari, i
 $_lang['help_medium_backup'] = '<p>Questo backup include file necessari, i file utente, elementi (frammenti, moduli, plugin ..) e il backup del db. <br/> Genera un archivio zip di medie dimensioni</p> ';
 $_lang['help_full_backup'] = '<p>Questo backup include le directory assets e manager (incluse sottocartelle personalizzate), i file di root e il backup del db <br/> Genera un archivio zip più grande e richiede più memoria e risorse</p>';
 $_lang['archive_backup_help_title'] = 'Scarica o cancella gli archivi di backup in formato .zip';
-$_lang['archive_backup_help'] = '<p>Note: gli archivi .zip con suffisso <b>_db</b> contengono un file .sql con il Backup del Database</p><p>Gli archivi privi del suffisso <b>_db</b> contengono solo il backup dei files</p>
-<p>Per creare automaticamente archivi di backup, scarica e installa <a href="https://github.com/Nicola1971/AutoEvoBackup" target="_blank">AutoEvoBackup</a></p> ';
+$_lang['archive_backup_help'] = '<p>Note: gli archivi .zip con suffisso <b>_db</b> contengono un file .sql con il Backup del Database</p><p>Gli archivi privi del suffisso <b>_db</b> contengono solo il backup dei files</p> ';
 $_lang['sql_backup_help_title'] = 'Scarica o cancella file .sql con il Backup del Database';
-$_lang['sql_backup_help'] = '<p>I backup .sql possono essere generati manualmente, utilizzando lo strumento di sistema di <a href="index.php?a=93"> Backup e Snapshot</a></p> <p>Per creare automaticamente file .sql con il Backup del Database, scarica e installa <a href="https://github.com/Nicola1971/AutoEvoBackup" target="_blank">AutoEvoBackup</a></p>';
+$_lang['sql_backup_help'] = '<p>I backup .sql possono essere generati manualmente, utilizzando lo strumento di sistema di <a href="index.php?a=93"> Backup e Snapshot</a></p> <p>Per creare automaticamente file .sql con il Backup del Database, scarica e installa <a href="https://github.com/Nicola1971/AutoSnapshot1.4.x" target="_blank">AutoSnapshot</a></p>';
 //Alerts
 $_lang['backup_successful'] = 'Backup Eseguito con successo!';
 $_lang['backupdb_successful'] = 'Database Backup eseguito con successo!';
@@ -105,3 +104,22 @@ $_lang['restore_sql_confirm'] = 'Sei sicuro di voler Ripristinare';
 $_lang['restore_sql_info'] = 'Ripristinando questo backuo .sql tutti i dati del database saranno sovrascritti. Questa operazione può essere molto pericolosa!';
 //loading buttons
 $_lang['Processing_Backup'] = 'Attendere. Backup in corso';
+// 2.0.0
+$_lang['invalid_request'] = 'Richiesta non valida o scaduta. Ricarica il modulo e riprova.';
+$_lang['invalid_file'] = 'File non trovato o non consentito';
+$_lang['zip_missing'] = 'L\'estensione PHP zip (ZipArchive) non è installata: non è possibile creare o estrarre archivi.';
+$_lang['unable_to_create_dir'] = 'Impossibile creare la directory';
+$_lang['snapshot_folder'] = 'Cartella dei backup del database';
+$_lang['backup_summary'] = '[+files+] file, [+size+]';
+$_lang['db_summary'] = '[+tables+] tabelle, [+rows+] righe, [+size+]';
+$_lang['files_skipped'] = 'File o cartelle non leggibili (non inclusi)';
+$_lang['email_sent'] = 'Email inviata a';
+$_lang['email_failed'] = 'Impossibile inviare l\'email a';
+$_lang['restore_locked'] = 'Alcune risorse o elementi sono aperti in modifica. Chiudili (o chiedi agli altri utenti di uscire) prima del ripristino.';
+$_lang['restore_safety'] = 'Prima del ripristino è stato salvato un backup del database attuale';
+$_lang['restore_failed'] = 'Ripristino interrotto: errore nel file SQL';
+$_lang['restore_statements'] = 'Istruzioni SQL eseguite';
+$_lang['restore_safety_failed'] = 'Impossibile creare il backup di sicurezza del database attuale: ripristino annullato';
+$_lang['protect_info'] = 'Le cartelle dei backup sono protette con .htaccess (Apache, LiteSpeed). Con nginx bisogna negare l\'accesso a queste cartelle nella configurazione del server, oppure indicare una cartella fuori dalla document root.';
+$_lang['extract_root_warning'] = 'La cartella di estrazione è la root del sito: estraendo un archivio i file del sito verranno sovrascritti!';
+$_lang['download_link'] = 'Scarica (serve il login al manager)';

@@ -76,10 +76,9 @@ $_lang['help_light_backup'] = '<p>Deze backup bevat alleen vereiste bestanden, g
 $_lang['help_medium_backup'] = '<p>Deze backup bevat benodigde bestanden, gebruikersbestanden, elementen (fragmenten, modules, plugins ..) en database.<br/> Genereert een middelgroot zip-archief</p> ';
 $_lang['help_full_backup'] = '<p>Deze backup bevat hele activa en manager map (inclusief aangepaste submappen), root bestanden en database backup<br/> Genereert een groter zip-archief en meer geheugen nodig en de middelen</p>';
 $_lang['archive_backup_help_title'] = 'Download of EvoBackup zip-archief back-ups te verwijderen';
-$_lang['archive_backup_help'] = '<p>Opmerking: zip-archief met <b>_db</b> achtervoegsel bevat een .sql bestand met de Database Backup</p><p>Archieven zonder <b>_db</b> achtervoegsel bevat gewoon bestanden</p>
-<p>Om de automatische archieven back-ups te maken, te downloaden en te installeren <a href="https://github.com/Nicola1971/AutoEvoBackup" target="_blank">AutoEvoBackup</a></p> ';
+$_lang['archive_backup_help'] = '<p>Opmerking: zip-archief met <b>_db</b> achtervoegsel bevat een .sql bestand met de Database Backup</p><p>Archieven zonder <b>_db</b> achtervoegsel bevat gewoon bestanden</p> ';
 $_lang['sql_backup_help_title'] = 'Download of verwijder .sql backups';
-$_lang['sql_backup_help'] = '<p>Sql backups kunnen handmatig worden gegenereerd met standaard <a href="index.php?a=93">EVO Backup snapshot manager</a></p> <p>Om automatische .sql back-ups te maken, download en installeer <a href="https://github.com/Nicola1971/AutoEvoBackup" target="_blank">AutoEvoBackup</a></p>';
+$_lang['sql_backup_help'] = '<p>Sql backups kunnen handmatig worden gegenereerd met standaard <a href="index.php?a=93">EVO Backup snapshot manager</a></p> <p>Om automatische .sql back-ups te maken, download en installeer <a href="https://github.com/Nicola1971/AutoSnapshot1.4.x" target="_blank">AutoSnapshot</a></p>';
 //Alerts
 $_lang['backup_successful'] = 'Backup gelukt!';
 $_lang['backupdb_successful'] = 'Database Backup gelukt!';
