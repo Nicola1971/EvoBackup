@@ -4,7 +4,7 @@
  * Backup EVO files and database into .zip archives, manage .sql snapshots
  *
  * @category    module
- * @version     2.0.1
+ * @version     2.0.2
  * @author      Author: Nicola Lambathakis http://www.tattoocms.it/
  * @license     http://www.gnu.org/copyleft/gpl.html GNU Public License (GPL)
  * @internal    @modx_category Manager
@@ -12,7 +12,7 @@
  */
 
 /**
- * EvoBackup 2.0.1 - Evolution CMS 1.4.x, PHP 7.4 - 8.4
+ * EvoBackup 2.0.2 - Evolution CMS 1.4.x and 3.x, PHP 7.4 - 8.4
  * based on modbak by Robin Stemp; database dump derived from AutoSnapshot
  */
 return include MODX_BASE_PATH . 'assets/modules/evobackup/evobackup.module.php';

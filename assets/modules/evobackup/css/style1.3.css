@@ -66,3 +66,13 @@ td.actions .btn {width:3em; text-align:center}
 .has-spinner.btn.active .spinner {
     min-width: 20px;
 }
+/* dark modes of the manager (body.dark, body.darkness) */
+.darkness table.evobackup, .darkness table.evobackup td, .darkness table.evobackup b,
+.darkness table.evobackup td.actions a, .darkness table.evobackup td.actions a .fa {color: #aaa;}
+.darkness table.evobackup td.actions a:hover .fa {color: #eee;}
+.darkness table.evobackup td.actions a:hover .fa-trash {color: #d80030;}
+.darkness h2 {border-bottom-color: #393d45;}
+.darkness .border-right {border-right: 1px dotted #393d45 !important;}
+.darkness .border-top {border-top: 1px dotted #393d45 !important;}
+.darkness .evobackup-tab-help {border-bottom-color: #393d45; color: #999;}
+.darkness .info {color: #999;}

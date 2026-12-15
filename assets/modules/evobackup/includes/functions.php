@@ -648,6 +648,26 @@ if (!function_exists('evb_h')) {
     }
 
     /**
+     * Theme mode of the manager (light / dark / darkness...) for the body class,
+     * like the manager pages: cookie MODX_themeMode (1.4) or EVO_themeMode (3.x),
+     * then the setting manager_theme_mode
+     *
+     * @param object $modx
+     * @return string
+     */
+    function evb_theme_mode($modx)
+    {
+        $modes = array('', 'lightness', 'light', 'dark', 'darkness');
+        $cookie = defined('EVO_CORE_PATH') ? 'EVO_themeMode' : 'MODX_themeMode';
+        $c = isset($_COOKIE[$cookie]) ? (int)$_COOKIE[$cookie] : 0;
+        if ($c > 0 && isset($modes[$c])) {
+            return $modes[$c];
+        }
+        $s = (int)evb_cfg($modx, 'manager_theme_mode', 3);
+        return ($s > 0 && isset($modes[$s])) ? $modes[$s] : 'dark';
+    }
+
+    /**
      * Complete page (head, toolbar, messages, body)
      *
      * @return string
@@ -692,7 +712,7 @@ th.sorting-desc:after{content:"\f0dd";color:#d9534f}
 th.sorting-asc:after{content:"\f0de";color:#d9534f}
 </style>
 </head>
-<body>
+<body class="' . evb_h(evb_theme_mode($modx)) . '">
 ' . $headerBlock . '
 <h1 class="pagetitle">
   <span class="pagetitle-icon"><i class="fa fa-download"></i></span>

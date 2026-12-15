@@ -56,3 +56,25 @@ jQuery(function ($) {
         $('#evobackup-info, #archivebackup-info, #sqlbackup-info').toggle(400);
     });
 });
+
+/* Theme mode of the manager changed while the module is open (Evo 1.4: MODX_themeMode, Evo 3: EVO_themeMode).
+   The manager updates only its own frames: the module page follows the change through the storage event. */
+(function () {
+    var modes = ['', 'lightness', 'light', 'dark', 'darkness'];
+    function applyThemeMode(value) {
+        var i = parseInt(value, 10), k;
+        if (!modes[i]) {
+            return;
+        }
+        for (k = 1; k < modes.length; k++) {
+            document.documentElement.classList.remove(modes[k]);
+            document.body.classList.remove(modes[k]);
+        }
+        document.body.classList.add(modes[i]);
+    }
+    window.addEventListener('storage', function (e) {
+        if (e.key === 'MODX_themeMode' || e.key === 'EVO_themeMode') {
+            applyThemeMode(e.newValue);
+        }
+    });
+})();
