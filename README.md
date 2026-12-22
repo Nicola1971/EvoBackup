@@ -1,4 +1,4 @@
-# EvoBackup 2.0.2 for Evolution CMS 1.4.x and 3.x
+# EvoBackup for Evolution CMS 1.4.x and 3.x
 
 Backup Evo files and database into .zip archives, manage and restore .sql backups.
 
