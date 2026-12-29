@@ -3,7 +3,7 @@
   "type": "module",
   "name_in_evo": "EvoBackup",
   "category": "Utilities",
-  "description": "Backup files and database into .zip archives, manage and restore .sql backups - Evolution CMS 1.4.x and 3.x",
+  "description": "Back up files and database into .zip archives, manage and restore .sql backups: automatic cleanup, notes, safe restore.",
   "author": "Nicola1971",
   "image": "assets/modules/evobackup/thumb.webp",
   "featured": true

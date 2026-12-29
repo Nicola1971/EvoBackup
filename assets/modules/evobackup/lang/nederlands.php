@@ -1,128 +1,146 @@
 <?php
-// ---------------------------------------------------------------
-// :: EvoBackup
-// ----------------------------------------------------------------
-//
-// 	Short Description:
-//         Backup Evo files and compress into .zip for easy download.
-//
-//   Version:
-//         1.2
-//
-//   Created by:
-// 	    Nicola Lambathakis http://www.tattoocms.it/
-//
-//
-// ----------------------------------------------------------------
-// :: Copyright & Licencing
-// ----------------------------------------------------------------
-//
-//   GNU General Public License (GPL - http://www.gnu.org/copyleft/gpl.html)
-//
-
-$_lang['modulename'] = 'EvoBackup';
-$_lang['backup'] = 'backup';
-$_lang["bk_manager"] = 'Backup manager';
-$_lang['TabManageBackup'] = 'Beheer backup archief';
-$_lang['TabMODxBackup'] = 'Beheer database backups';
-//Manage Backups
-$_lang['manage_backup'] = 'Beheer EvoBackup gearchiveerde Backups';
-$_lang['manage_modx_backup'] = 'Beheer EVO Systeem .sql Backups';
-$_lang['manage_backup_descr'] = 'Download of verwijder oudere backup archieven';
+/**
+ * EvoBackup 2.1.0 - nederlands
+ */
+$_lang['Processing_Backup'] = 'Even geduld, bezig. Je kunt de andere pagina\'s van de manager blijven gebruiken.';
+$_lang['TabMODxBackup'] = 'Database (.sql)';
+$_lang['TabManageBackup'] = 'Archieven (.zip)';
+$_lang['also_tables'] = 'Andere tabellen in elke back-up (moduleconfiguratie):';
+$_lang['archive_extracted'] = 'Archief uitgepakt';
+$_lang['b_delete'] = 'Verwijderen';
+$_lang['b_download'] = 'Downloaden';
+$_lang['b_extract'] = 'Uitpakken';
+$_lang['b_restore'] = 'Herstellen';
+$_lang['backup_button_text'] = 'Back-up maken';
+$_lang['backup_filedate'] = 'Datum';
 $_lang['backup_filename'] = 'Bestandsnaam';
 $_lang['backup_filesize'] = 'Bestandsgrootte';
-$_lang['backup_filedate'] = 'Datum';
-$_lang['backup_file_options'] = 'Opties';
-$_lang['delete_backup'] = 'Verwijder backup';
-$_lang['download_backup'] = 'Download backup';
-$_lang['extract_zip_backup'] = 'Back-uparchief uitpakken';
-$_lang['restore_sql_backup'] = 'SQL-back-up herstellen';
-//Generate Backup
-$_lang['generate_backup'] = 'Genereer een nieuw backup archief';
-$_lang['choose_backup'] = 'Selecteer backup type:';
-$_lang['light_backup'] = 'Small backup';
-$_lang['medium_backup'] = 'Medium backup';
-$_lang['full_backup'] = 'Full backup';
-//assets Backup
-$_lang['assets_backup'] = 'Assets backup';
-$_lang['check_all'] = 'Selecteer alle';
-$_lang['whole_assets'] = 'volledige assets map';
-$_lang['assets_user_folders'] = 'Gebruikers mappen';
-$_lang['assets_elements_folders'] = 'Elementen mappen';
-$_lang['assets_system_folders'] = 'Systeem mappen';
-//manager backup
-$_lang['manager_backup'] = 'Manager backup';
-$_lang['whole_manager'] = 'volledige manager map';
-$_lang['only_those_manager_files'] = 'Alleen deze manager bestanden en mappen:';
-$_lang['manager_config_file'] = 'config bestand';
-$_lang['manager_themes'] = 'managerthema\'s';
-//root backup
-$_lang['root_backup'] = 'Root bestanden backup';
-$_lang['root_backup_descr'] = 'Selecteer additionele root bestanden om toe te voegen in het archief';
-//db backup
-$_lang['db_backup'] = 'Database backup';
-$_lang['include_db_to_zip'] = '.sql database backup toevoegen als zip ';
-// custom backup
-$_lang['custom_files_backup'] = 'Custom bestanden en mappen';
-//buttons
-$_lang['backup_button_text'] = 'Backup maken!';
-$_lang['backupdb_button_text'] = 'Database back-uppen';
-$_lang['backupdbonly_button_text'] = 'Alleen database back-uppen';
-$_lang['close'] = 'Sluiten';
-$_lang['help'] = 'Help';
-$_lang['settings_module'] = 'Instellingen';
-//help
-$_lang['help_light_backup'] = '<p>Deze backup bevat alleen vereiste bestanden, gebruikersbestanden en database.<br/> Genereert een klein zip-archief en vereist minder geheugen en ruimte</p> ';
-$_lang['help_medium_backup'] = '<p>Deze backup bevat benodigde bestanden, gebruikersbestanden, elementen (fragmenten, modules, plugins ..) en database.<br/> Genereert een middelgroot zip-archief</p> ';
-$_lang['help_full_backup'] = '<p>Deze backup bevat hele activa en manager map (inclusief aangepaste submappen), root bestanden en database backup<br/> Genereert een groter zip-archief en meer geheugen nodig en de middelen</p>';
-$_lang['archive_backup_help_title'] = 'Download of EvoBackup zip-archief back-ups te verwijderen';
-$_lang['archive_backup_help'] = '<p>Opmerking: zip-archief met <b>_db</b> achtervoegsel bevat een .sql bestand met de Database Backup</p><p>Archieven zonder <b>_db</b> achtervoegsel bevat gewoon bestanden</p> ';
-$_lang['sql_backup_help_title'] = 'Download of verwijder .sql backups';
-$_lang['sql_backup_help'] = '<p>Sql backups kunnen handmatig worden gegenereerd met standaard <a href="index.php?a=93">EVO Backup snapshot manager</a></p> <p>Om automatische .sql back-ups te maken, download en installeer <a href="https://github.com/Nicola1971/AutoSnapshot1.4.x" target="_blank">AutoSnapshot</a></p>';
-//Alerts
 $_lang['backup_successful'] = 'Backup gelukt!';
+$_lang['backup_summary'] = '[+files+] bestanden, [+size+]';
+$_lang['backupdb_button_text'] = 'Database back-uppen';
 $_lang['backupdb_successful'] = 'Database Backup gelukt!';
+$_lang['backupdbonly_button_text'] = 'Alleen database';
 $_lang['backupzip_successful'] = 'Archief Backup gelukt!';
-$_lang['backup_directory'] = 'Backup locatie';
-$_lang['does_not_exist'] = 'bestaat niet';
-$_lang['is_not_writable'] = 'is NIET schrijfbaar!';
-$_lang['file'] = 'Bestand';
-$_lang['deleted'] = 'Verwijderd';
-$_lang['unable_to_backup_db'] = 'Backup database lukt niet';
-$_lang['archive_extracted'] = 'Archief uitgepakt';
+$_lang['before_zip'] = 'voor compressie';
+$_lang['bk_manager'] = 'Backup manager';
+$_lang['busy'] = 'Er loopt al een andere back-up, herstelactie of uitpakactie. Probeer het daarna opnieuw.';
+$_lang['check_all'] = 'Selecteer alle';
+$_lang['choose_backup'] = 'Selecteer backup type:';
+$_lang['close'] = 'Sluiten';
+$_lang['contents'] = 'Inhoud';
+$_lang['custom_files_backup'] = 'Custom bestanden en mappen';
+$_lang['custom_type'] = 'Eigen selectie';
+$_lang['db_driver_unsupported'] = 'Back-up en herstel van de database werken alleen met MySQL/MariaDB (deze site gebruikt: [+driver+]). Gebruik voor de database de Backup Manager van Evolution.';
 $_lang['db_extracted'] = 'Database hersteld';
-$_lang['error_open_archive'] = 'Kan het archief niet openen';
-// Confirm windows alerts
+$_lang['db_summary'] = '[+tables+] tabellen, [+rows+] rijen, [+size+]';
 $_lang['delete_confirm'] = 'Weet je zeker dat je wilt verwijderen:';
 $_lang['delete_confirm_info'] = 'Verwijderde bestanden kunnen niet worden hersteld!';
-$_lang['extract_zip_confirm'] = 'Weet je zeker dat je wilt uitpakken:';
-$_lang['extract_to'] = 'naar';
-$_lang['backup_folder'] = 'Back-upmap';
+$_lang['delete_selected'] = 'Selectie verwijderen';
+$_lang['delete_selected_confirm'] = 'Te verwijderen back-ups: [+n+]. Doorgaan?';
+$_lang['deleted'] = 'Verwijderd';
+$_lang['doc_config'] = 'Moduleconfiguratie';
+$_lang['doc_config_where'] = 'Klik rechtsboven op "[+button+]" en open het configuratietabblad. Je hebt het recht nodig om modules te bewerken.';
+$_lang['doc_copy'] = 'Download belangrijke back-ups en bewaar een kopie op een andere plek: gaat de server verloren, dan ook de back-ups die erop staan.';
+$_lang['doc_db'] = '"[+add+]" zet bestanden en database in één .zip. "[+only+]" maakt alleen het .sql-bestand, dat in het databasetabblad staat.';
+$_lang['doc_extract'] = 'Elk archief wordt uitgepakt in een eigen map binnen de uitpakmap: de site verandert niet.';
+$_lang['doc_list'] = 'Elke rij toont de notitie en de inhoud van de back-up. Klik op een kolomtitel om te sorteren, vink meerdere rijen aan om ze samen te verwijderen.';
+$_lang['doc_more'] = 'Goed om te weten';
+$_lang['doc_option'] = 'Optie';
+$_lang['doc_page'] = 'Elk tabblad heeft bovenaan een korte hulp. "[+button+]", rechtsboven, of het vraagteken naast de titel toont of verbergt die. Deze browser onthoudt je keuze voor alle tabbladen.';
+$_lang['doc_page_check'] = 'Hulp op de pagina tonen';
+$_lang['doc_perm'] = 'De module werkt voor gebruikers met het recht voor de Backup Manager van Evolution.';
+$_lang['doc_site'] = 'Een hele site terugzetten vanuit een archief';
+$_lang['doc_site_files'] = 'Pak het archief uit en kopieer de bestanden over die van de site, via FTP of met het bestandsbeheer van je hosting.';
+$_lang['doc_site_new'] = 'Als de manager niet opent, of op een nieuwe server: importeer het .sql-bestand met phpMyAdmin en stel de databasetoegang in in [+file+].';
+$_lang['doc_site_restore'] = 'Open "[+tab+]" en klik bij dat bestand op "[+button+]".';
+$_lang['doc_site_sql'] = 'Het .sql-bestand staat in de hoofdmap van het archief (namen met _db). Verplaats het naar [+dir+]: in de hoofdmap van de site kan iedereen het downloaden.';
+$_lang['doc_sqllist'] = 'De lijst toont alle .sql-back-ups in [+dir+], ook die van AutoSnapshot en van de Backup Manager van Evolution.';
+$_lang['doc_steps'] = 'Kies een soort back-up, vink mappen aan of uit, schrijf eventueel een notitie en klik op "[+button+]".';
+$_lang['doc_title'] = 'Handleiding voor EvoBackup';
+$_lang['doc_value'] = 'Huidige waarde';
+$_lang['doc_what'] = 'Wat het doet';
+$_lang['download_backup'] = 'Download backup';
+$_lang['download_link'] = 'Downloaden (inloggen in de manager vereist)';
+$_lang['email_failed'] = 'Kan de e-mail niet verzenden naar';
+$_lang['email_open_module'] = 'Open de manager (Modules > EvoBackup) om het te downloaden';
+$_lang['email_sent'] = 'E-mail verzonden naar';
+$_lang['error_open_archive'] = 'Kan het archief niet openen';
 $_lang['extract_folder'] = 'Uitpakmap';
+$_lang['extract_root_warning'] = 'De uitpakmap is de root van de site: bij het uitpakken van een archief worden de bestanden van de site overschreven!';
+$_lang['extract_to'] = 'naar';
+$_lang['extract_zip_confirm'] = 'Weet je zeker dat je wilt uitpakken:';
 $_lang['extract_zip_info'] = 'Een archief uitpakken in de root van de site overschrijft alle bestaande bestanden. Dit kan zeer gevaarlijk zijn!';
+$_lang['file'] = 'Bestand';
+$_lang['files_in'] = 'bestanden in [+dir+]';
+$_lang['files_n'] = '[+n+] bestanden';
+$_lang['files_skipped'] = 'Onleesbare bestanden of mappen (niet opgenomen)';
+$_lang['folder'] = 'Map';
+$_lang['full_backup'] = 'Volledig';
+$_lang['generate_backup'] = 'Genereer een nieuw backup archief';
+$_lang['group_other'] = 'Andere mappen van de site';
+$_lang['group_root'] = 'Hoofdmap van de site';
+$_lang['group_tables'] = 'Andere tabellen van de database';
+$_lang['help'] = 'Help';
+$_lang['help_auto'] = 'Voor automatische back-ups, alleen de database of ook de bestanden, is er de plugin';
+$_lang['help_close'] = 'Klik om de hulp op de pagina te sluiten';
+$_lang['help_excluded'] = 'Nooit opgenomen: de mappen van EvoBackup, oude .sql-back-ups en symbolische links. Bij Evolution 3 worden de mappen voor cache, logs en sessies leeg toegevoegd.';
+$_lang['help_folders'] = 'De mappen en hun grootte worden van de site gelezen. Een map in assets die niet bij Evolution hoort, zoals assets/galleries, zit in elk type back-up.';
+$_lang['help_full_backup'] = 'De hele site: assets, manager, core en de bestanden in de hoofdmap.';
+$_lang['help_gz'] = 'In de moduleconfiguratie kun je de .sql-bestanden comprimeren (.sql.gz). De Backup Manager van Evolution 1.4 toont gecomprimeerde bestanden niet.';
+$_lang['help_keep'] = 'Automatisch opruimen: stel in hoeveel archieven en databaseback-ups bewaard blijven. Alleen back-ups van EvoBackup worden verwijderd, na elke nieuwe back-up.';
+$_lang['help_light_backup'] = 'De inhoud van de site: afbeeldingen, bestanden, templates en je eigen mappen in assets.';
+$_lang['help_medium_backup'] = 'Licht, plus snippets, plugins, modules en de configuratiebestanden.';
+$_lang['help_open'] = 'Klik om de hulp op de pagina te openen';
+$_lang['help_page'] = 'Hulp op de pagina';
+$_lang['help_restore'] = 'Voor een herstel wordt het hele bestand gecontroleerd en de huidige database opgeslagen. Onvolledige bestanden en bestanden met een ander tabelprefix worden geweigerd.';
+$_lang['help_while'] = 'Tijdens een back-up kun je de manager blijven gebruiken. Een afgebroken back-up komt niet in de lijst en de gedeeltelijke bestanden worden verwijderd.';
+$_lang['help_zip'] = 'Archieven met _db in de naam bevatten ook de database, als .sql-bestand.';
+$_lang['include_db_to_zip'] = 'de database aan het archief toevoegen';
+$_lang['invalid_file'] = 'Bestand niet gevonden of niet toegestaan';
+$_lang['invalid_request'] = 'Ongeldig of verlopen verzoek. Laad de module opnieuw en probeer het nog eens.';
+$_lang['is_link'] = 'symbolische link: niet opgenomen';
+$_lang['is_not_writable'] = 'is NIET schrijfbaar!';
+$_lang['keep_all'] = 'Oude back-ups worden niet automatisch verwijderd: in de moduleconfiguratie stel je in hoeveel er blijven.';
+$_lang['keep_info'] = 'EvoBackup bewaart hier alleen zijn laatste [+n+] back-ups (moduleconfiguratie).';
+$_lang['light_backup'] = 'Licht';
+$_lang['manage_backup'] = 'Beheer EvoBackup gearchiveerde Backups';
+$_lang['manage_modx_backup'] = 'Beheer EVO Systeem .sql Backups';
+$_lang['manager_config_file'] = 'config bestand';
+$_lang['medium_backup'] = 'Middel';
+$_lang['no_backups'] = 'Nog geen back-ups.';
+$_lang['note'] = 'Notitie';
+$_lang['note_placeholder'] = 'bijv. voor de update';
+$_lang['nothing_selected'] = 'Niets geselecteerd: kies minstens één map of bestand, of gebruik "Alleen database".';
+$_lang['opt_backup_dir'] = 'Waar de .zip-archieven worden bewaard: relatief aan de hoofdmap van de site of een absoluut pad, ook buiten de openbare map. Verplaats oude archieven zelf als je dit wijzigt.';
+$_lang['opt_custom'] = 'Eigen bestanden of mappen in de hoofdmap van de site, één per veld, zoals shop of google123.html: ze horen dan bij de volledige back-up.';
+$_lang['opt_dump_logs'] = 'true bewaart ook de inhoud van het gebeurtenissenlogboek en het managerlogboek. Met false behoudt een herstel de huidige logboeken.';
+$_lang['opt_email'] = 'yes stuurt na elke back-up een e-mail met de downloadlink. De link vraagt om in te loggen in de manager. Scheid meerdere adressen met komma’s.';
+$_lang['opt_extra_tables'] = 'Tabellen zonder het voorvoegsel van de site die in elke databaseback-up komen, gescheiden door komma’s. shop_* neemt alle tabellen die met shop_ beginnen. In een nieuw archief zijn ze al aangevinkt.';
+$_lang['opt_extract_dir'] = 'Waar archieven worden uitgepakt, relatief aan de hoofdmap van de site. Leeg betekent de hoofdmap zelf: de bestanden van de site worden overschreven.';
+$_lang['opt_keep'] = 'Hoeveel back-ups van EvoBackup bewaard blijven. Na elke nieuwe worden de oudste verwijderd. 0 bewaart alles.';
+$_lang['opt_limits'] = 'Tijd en geheugen die PHP mag gebruiken. Verhoog ze als een back-up op een grote site stopt. Sommige hostings hebben een eigen, lagere limiet.';
+$_lang['other_help'] = 'Geen enkel type back-up bevat ze: vink ze hier aan wanneer nodig, of voeg ze toe aan de moduleconfiguratie om ze in de volledige back-up te hebben.';
+$_lang['protect_info'] = 'De back-upmappen zijn beschermd met .htaccess (Apache, LiteSpeed). Op nginx moet de toegang tot deze mappen in de serverconfiguratie worden geweigerd, of gebruik een map buiten de document root.';
+$_lang['restore_failed'] = 'Herstel gestopt: fout in het SQL-bestand';
+$_lang['restore_incomplete'] = 'Het bestand is onvolledig: het stopt voor het einde. Maak of download de back-up opnieuw.';
+$_lang['restore_locked'] = 'Sommige resources of elementen zijn geopend om te bewerken. Sluit ze (of vraag de andere gebruikers om uit te loggen) voordat je herstelt.';
+$_lang['restore_no_tables'] = 'Het bestand bevat geen tabellen.';
+$_lang['restore_other_prefix'] = 'Het bestand heeft een ander tabelprefix (het bevat de tabel "[+table+]", deze site gebruikt "[+prefix+]"): het zou de tabellen van deze site niet vervangen.';
+$_lang['restore_safety'] = 'Voor het herstellen is een back-up van de huidige database opgeslagen';
+$_lang['restore_safety_failed'] = 'Kan de veiligheidsback-up van de huidige database niet maken: herstel geannuleerd';
 $_lang['restore_sql_confirm'] = 'Weet je zeker dat je wilt herstellen:';
 $_lang['restore_sql_info'] = 'Bij het herstellen van deze .sql-back-up worden alle gegevens van de database overschreven. Dit kan zeer gevaarlijk zijn!';
-$_lang['Processing_Backup'] = 'Back-up bezig. Even geduld';
-// 2.0.0
-$_lang['invalid_request'] = 'Ongeldig of verlopen verzoek. Laad de module opnieuw en probeer het nog eens.';
-$_lang['invalid_file'] = 'Bestand niet gevonden of niet toegestaan';
-$_lang['zip_missing'] = 'De PHP-extensie zip (ZipArchive) is niet geïnstalleerd: archieven kunnen niet worden gemaakt of uitgepakt.';
-$_lang['unable_to_create_dir'] = 'Kan de map niet aanmaken';
-$_lang['snapshot_folder'] = 'Map van de databaseback-ups';
-$_lang['backup_summary'] = '[+files+] bestanden, [+size+]';
-$_lang['db_summary'] = '[+tables+] tabellen, [+rows+] rijen, [+size+]';
-$_lang['files_skipped'] = 'Onleesbare bestanden of mappen (niet opgenomen)';
-$_lang['email_sent'] = 'E-mail verzonden naar';
-$_lang['email_failed'] = 'Kan de e-mail niet verzenden naar';
-$_lang['restore_locked'] = 'Sommige resources of elementen zijn geopend om te bewerken. Sluit ze (of vraag de andere gebruikers om uit te loggen) voordat je herstelt.';
-$_lang['restore_safety'] = 'Voor het herstellen is een back-up van de huidige database opgeslagen';
-$_lang['restore_failed'] = 'Herstel gestopt: fout in het SQL-bestand';
 $_lang['restore_statements'] = 'Uitgevoerde SQL-opdrachten';
-$_lang['restore_safety_failed'] = 'Kan de veiligheidsback-up van de huidige database niet maken: herstel geannuleerd';
-$_lang['protect_info'] = 'De back-upmappen zijn beschermd met .htaccess (Apache, LiteSpeed). Op nginx moet de toegang tot deze mappen in de serverconfiguratie worden geweigerd, of gebruik een map buiten de document root.';
-$_lang['extract_root_warning'] = 'De uitpakmap is de root van de site: bij het uitpakken van een archief worden de bestanden van de site overschreven!';
-$_lang['download_link'] = 'Downloaden (inloggen in de manager vereist)';
-$_lang['db_driver_unsupported'] = 'Back-up en herstel van de database werken alleen met MySQL/MariaDB (deze site gebruikt: [+driver+]). Gebruik voor de database de Backup Manager van Evolution.';
-$_lang['email_open_module'] = 'Open de manager (Modules > EvoBackup) om het te downloaden';
-$_lang['core_backup'] = 'Core-back-up (Evo 3)';
-$_lang['whole_core'] = 'met vendor, zonder storage: cache, logs, sessies';
+$_lang['restore_tables'] = 'Het bestand bevat ook tabellen die niet bij deze site horen. Als je doorgaat, worden deze tabellen overschreven: [+tables+].';
+$_lang['restore_untouched'] = 'De database is niet gewijzigd.';
+$_lang['retention_done'] = 'Oude back-ups verwijderd';
+$_lang['selected_size'] = 'Geselecteerd';
+$_lang['settings_module'] = 'Instellingen';
+$_lang['stopped'] = 'De back-up is door de server afgebroken (tijd- of geheugenlimiet). Verhoog de limieten in de moduleconfiguratie of selecteer minder mappen.';
+$_lang['tab_backup'] = 'Nieuwe back-up';
+$_lang['tables_help'] = 'Tabellen zonder het voorvoegsel van deze site: ze kunnen bij een ander programma of een andere site horen. De aangevinkte worden samen met de database van de site opgeslagen.';
+$_lang['tables_n'] = '[+n+] tabellen';
+$_lang['unable_to_backup_db'] = 'Backup database lukt niet';
+$_lang['without_sql'] = 'zonder de .sql-back-ups';
+$_lang['without_storage'] = 'zonder cache, logs en sessies';
+$_lang['zip_missing'] = 'De PHP-extensie zip (ZipArchive) is niet geïnstalleerd: archieven kunnen niet worden gemaakt of uitgepakt.';

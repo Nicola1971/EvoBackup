@@ -1,116 +1,146 @@
 <?php
-// ---------------------------------------------------------------
-// :: EvoBackup
-// ----------------------------------------------------------------
-//
-// 	Short Description:
-//         Backup Evo files and compress into .zip for easy download.
-//
-//   Version:
-//         1.3.3
-//
-//   Created by:
-// 	    Nicola Lambathakis http://www.tattoocms.it/
-//
-//
-// ----------------------------------------------------------------
-// :: Copyright & Licencing
-// ----------------------------------------------------------------
-//
-//   GNU General Public License (GPL - http://www.gnu.org/copyleft/gpl.html)
-//
-
-$_lang['modulename'] = 'EvoBackup';
-$_lang['backup'] = 'Backup';
-$_lang['bk_manager'] = 'Backup-Manager';
-$_lang['TabManageBackup'] = 'Backup-Archive verwalten';
-$_lang['TabMODxBackup'] = 'Datenbank-Backups verwalten';
-$_lang['manage_backup'] = 'Von EvoBackup erstellte Backup-Archive verwalten';
-$_lang['manage_modx_backup'] = '.sql-Backups des Systems verwalten';
-$_lang['manage_backup_descr'] = 'Frühere Backups herunterladen oder löschen';
+/**
+ * EvoBackup 2.1.0 - german
+ */
+$_lang['Processing_Backup'] = 'Bitte warten, Vorgang läuft. Die anderen Seiten des Managers bleiben nutzbar.';
+$_lang['TabMODxBackup'] = 'Datenbank (.sql)';
+$_lang['TabManageBackup'] = 'Archive (.zip)';
+$_lang['also_tables'] = 'Weitere Tabellen in jedem Backup (Modulkonfiguration):';
+$_lang['archive_extracted'] = 'Archiv entpackt';
+$_lang['b_delete'] = 'Löschen';
+$_lang['b_download'] = 'Herunterladen';
+$_lang['b_extract'] = 'Entpacken';
+$_lang['b_restore'] = 'Wiederherstellen';
+$_lang['backup_button_text'] = 'Backup erstellen';
+$_lang['backup_filedate'] = 'Datum';
 $_lang['backup_filename'] = 'Dateiname';
 $_lang['backup_filesize'] = 'Größe';
-$_lang['backup_filedate'] = 'Datum';
-$_lang['backup_file_options'] = 'Optionen';
-$_lang['delete_backup'] = 'Backup löschen';
-$_lang['download_backup'] = 'Backup herunterladen';
-$_lang['extract_zip_backup'] = 'Backup-Archiv entpacken';
-$_lang['restore_sql_backup'] = 'SQL-Backup wiederherstellen';
-$_lang['generate_backup'] = 'Neues Backup-Archiv erstellen';
-$_lang['choose_backup'] = 'Backup-Typ wählen:';
-$_lang['light_backup'] = 'Leichtes Backup';
-$_lang['medium_backup'] = 'Mittleres Backup';
-$_lang['full_backup'] = 'Vollständiges Backup';
-$_lang['assets_backup'] = 'Assets-Backup';
-$_lang['check_all'] = 'Alle auswählen';
-$_lang['whole_assets'] = 'gesamter assets-Ordner';
-$_lang['assets_user_folders'] = 'Benutzer';
-$_lang['assets_elements_folders'] = 'Elemente';
-$_lang['assets_system_folders'] = 'System';
-$_lang['manager_backup'] = 'Manager-Backup';
-$_lang['whole_manager'] = 'gesamter Manager-Ordner';
-$_lang['only_those_manager_files'] = 'Nur diese Dateien und Ordner:';
-$_lang['manager_config_file'] = 'Konfiguration';
-$_lang['manager_themes'] = 'Manager-Themes';
-$_lang['root_backup'] = 'Dateien im Hauptverzeichnis';
-$_lang['root_backup_descr'] = 'Weitere Dateien des Hauptverzeichnisses für das Archiv auswählen';
-$_lang['db_backup'] = 'Datenbank-Backup';
-$_lang['include_db_to_zip'] = '.sql-Backup der Datenbank in das Archiv aufnehmen';
-$_lang['custom_files_backup'] = 'Weitere Dateien und Ordner';
-$_lang['backup_button_text'] = 'Backup!';
-$_lang['backupdb_button_text'] = 'Datenbank sichern';
-$_lang['backupdbonly_button_text'] = 'Nur Datenbank sichern';
-$_lang['close'] = 'Schließen';
-$_lang['help'] = 'Hilfe';
-$_lang['settings_module'] = 'Konfiguration';
-$_lang['help_light_backup'] = '<p>Dieses Backup enthält nur die notwendigen Dateien, die Benutzerdateien und die Datenbank.<br/> Es erzeugt ein kleineres Archiv und braucht weniger Speicher und Ressourcen</p>';
-$_lang['help_medium_backup'] = '<p>Dieses Backup enthält die notwendigen Dateien, die Benutzerdateien, die Elemente (Snippets, Module, Plugins...) und die Datenbank.<br/> Es erzeugt ein mittelgroßes Archiv</p>';
-$_lang['help_full_backup'] = '<p>Dieses Backup enthält die gesamten Ordner assets und manager (mit eigenen Unterordnern), die Dateien des Hauptverzeichnisses und die Datenbank<br/> Es erzeugt ein größeres Archiv und braucht mehr Speicher und Ressourcen</p>';
-$_lang['archive_backup_help_title'] = '.zip-Archive von EvoBackup herunterladen oder löschen';
-$_lang['archive_backup_help'] = '<p>Hinweis: Archive mit der Endung <b>_db</b> enthalten eine .sql-Datei mit dem Datenbank-Backup</p><p>Archive ohne <b>_db</b> enthalten nur Dateien</p>';
-$_lang['sql_backup_help_title'] = '.sql-Backups herunterladen oder löschen';
-$_lang['sql_backup_help'] = '<p>.sql-Backups können auch mit dem <a href="index.php?a=93">Backup-Manager von Evolution</a> erstellt werden</p><p>Für automatische .sql-Backups <a href="https://github.com/Nicola1971/AutoSnapshot1.4.x" target="_blank">AutoSnapshot</a> herunterladen und installieren</p>';
 $_lang['backup_successful'] = 'Backup erfolgreich!';
+$_lang['backup_summary'] = '[+files+] Dateien, [+size+]';
+$_lang['backupdb_button_text'] = 'Datenbank sichern';
 $_lang['backupdb_successful'] = 'Datenbank-Backup erfolgreich!';
+$_lang['backupdbonly_button_text'] = 'Nur Datenbank';
 $_lang['backupzip_successful'] = 'Archiv-Backup erfolgreich!';
-$_lang['backup_directory'] = 'Das Backup-Verzeichnis';
-$_lang['does_not_exist'] = 'existiert nicht';
-$_lang['is_not_writable'] = 'ist NICHT beschreibbar!';
-$_lang['file'] = 'Datei';
-$_lang['deleted'] = 'gelöscht';
-$_lang['unable_to_backup_db'] = 'Datenbank-Backup nicht möglich';
-$_lang['archive_extracted'] = 'Archiv entpackt';
+$_lang['before_zip'] = 'vor der Komprimierung';
+$_lang['bk_manager'] = 'Backup-Manager';
+$_lang['busy'] = 'Ein anderes Backup, eine Wiederherstellung oder ein Entpacken läuft gerade. Danach erneut versuchen.';
+$_lang['check_all'] = 'Alle auswählen';
+$_lang['choose_backup'] = 'Backup-Typ wählen:';
+$_lang['close'] = 'Schließen';
+$_lang['contents'] = 'Inhalt';
+$_lang['custom_files_backup'] = 'Weitere Dateien und Ordner';
+$_lang['custom_type'] = 'Eigene Auswahl';
+$_lang['db_driver_unsupported'] = 'Backup und Wiederherstellung der Datenbank funktionieren nur mit MySQL/MariaDB (diese Website verwendet: [+driver+]). Für die Datenbank den Backup-Manager von Evolution verwenden.';
 $_lang['db_extracted'] = 'Datenbank wiederhergestellt';
-$_lang['error_open_archive'] = 'Das Archiv kann nicht geöffnet werden';
+$_lang['db_summary'] = '[+tables+] Tabellen, [+rows+] Zeilen, [+size+]';
 $_lang['delete_confirm'] = 'Wirklich löschen:';
 $_lang['delete_confirm_info'] = 'Gelöschte Dateien können nicht wiederhergestellt werden!';
-$_lang['extract_zip_confirm'] = 'Wirklich entpacken:';
-$_lang['extract_to'] = 'nach';
-$_lang['backup_folder'] = 'Backup-Ordner';
+$_lang['delete_selected'] = 'Auswahl löschen';
+$_lang['delete_selected_confirm'] = 'Zu löschende Backups: [+n+]. Fortfahren?';
+$_lang['deleted'] = 'Gelöscht';
+$_lang['doc_config'] = 'Modulkonfiguration';
+$_lang['doc_config_where'] = 'Klicke oben rechts auf "[+button+]" und öffne den Tab mit der Konfiguration. Dafür brauchst du das Recht, Module zu bearbeiten.';
+$_lang['doc_copy'] = 'Lade wichtige Backups herunter und bewahre eine Kopie an einem anderen Ort auf: Geht der Server verloren, sind auch seine Backups weg.';
+$_lang['doc_db'] = '"[+add+]" speichert Dateien und Datenbank in einer .zip-Datei. "[+only+]" erstellt nur die .sql-Datei, die im Datenbank-Tab steht.';
+$_lang['doc_extract'] = 'Jedes Archiv wird in einen eigenen Ordner innerhalb des Entpackordners entpackt: Die Website ändert sich nicht.';
+$_lang['doc_list'] = 'Jede Zeile zeigt Notiz und Inhalt des Backups. Ein Klick auf den Spaltentitel sortiert die Liste, mehrere markierte Zeilen lassen sich zusammen löschen.';
+$_lang['doc_more'] = 'Gut zu wissen';
+$_lang['doc_option'] = 'Option';
+$_lang['doc_page'] = 'Jeder Tab hat oben eine kurze Hilfe. "[+button+]" oben rechts oder das Fragezeichen neben dem Titel blendet sie ein oder aus. Dieser Browser merkt sich die Auswahl für alle Tabs.';
+$_lang['doc_page_check'] = 'Hilfe auf der Seite anzeigen';
+$_lang['doc_perm'] = 'Das Modul steht Benutzern mit dem Recht für den Backup Manager von Evolution zur Verfügung.';
+$_lang['doc_site'] = 'Eine ganze Website aus einem Archiv wiederherstellen';
+$_lang['doc_site_files'] = 'Entpacke das Archiv und kopiere seine Dateien per FTP oder mit dem Dateimanager des Hosters über die der Website.';
+$_lang['doc_site_new'] = 'Wenn sich der Manager nicht öffnet oder auf einem neuen Server: Importiere die .sql-Datei mit phpMyAdmin und trage den Datenbankzugang in [+file+] ein.';
+$_lang['doc_site_restore'] = 'Öffne "[+tab+]" und klicke bei dieser Datei auf "[+button+]".';
+$_lang['doc_site_sql'] = 'Die .sql-Datei liegt im Hauptordner des Archivs (Namen mit _db). Verschiebe sie nach [+dir+]: Im Stammverzeichnis der Website könnte sie jeder herunterladen.';
+$_lang['doc_sqllist'] = 'Die Liste zeigt alle .sql-Backups in [+dir+], auch die von AutoSnapshot und vom Backup Manager von Evolution.';
+$_lang['doc_steps'] = 'Wähle eine Backup-Art, markiere die gewünschten Ordner, schreibe bei Bedarf eine Notiz und klicke auf "[+button+]".';
+$_lang['doc_title'] = 'Anleitung zu EvoBackup';
+$_lang['doc_value'] = 'Aktueller Wert';
+$_lang['doc_what'] = 'Bedeutung';
+$_lang['download_backup'] = 'Backup herunterladen';
+$_lang['download_link'] = 'Herunterladen (Manager-Anmeldung erforderlich)';
+$_lang['email_failed'] = 'E-Mail konnte nicht gesendet werden an';
+$_lang['email_open_module'] = 'Zum Herunterladen den Manager öffnen (Module > EvoBackup)';
+$_lang['email_sent'] = 'E-Mail gesendet an';
+$_lang['error_open_archive'] = 'Das Archiv kann nicht geöffnet werden';
 $_lang['extract_folder'] = 'Entpack-Ordner';
+$_lang['extract_root_warning'] = 'Der Entpack-Ordner ist das Hauptverzeichnis der Website: Beim Entpacken eines Archivs werden die Dateien der Website überschrieben!';
+$_lang['extract_to'] = 'nach';
+$_lang['extract_zip_confirm'] = 'Wirklich entpacken:';
 $_lang['extract_zip_info'] = 'Wird ein Archiv im Hauptverzeichnis der Website entpackt, werden alle vorhandenen Dateien überschrieben. Dieser Vorgang kann sehr gefährlich sein!';
+$_lang['file'] = 'Datei';
+$_lang['files_in'] = 'Dateien in [+dir+]';
+$_lang['files_n'] = '[+n+] Dateien';
+$_lang['files_skipped'] = 'Nicht lesbare Dateien oder Ordner (nicht enthalten)';
+$_lang['folder'] = 'Ordner';
+$_lang['full_backup'] = 'Vollständig';
+$_lang['generate_backup'] = 'Neues Backup-Archiv erstellen';
+$_lang['group_other'] = 'Andere Ordner der Website';
+$_lang['group_root'] = 'Hauptverzeichnis';
+$_lang['group_tables'] = 'Weitere Tabellen der Datenbank';
+$_lang['help'] = 'Hilfe';
+$_lang['help_auto'] = 'Für automatische Backups, nur Datenbank oder mit Dateien, gibt es das Plugin';
+$_lang['help_close'] = 'Klicken, um die Hilfe auf der Seite zu schließen';
+$_lang['help_excluded'] = 'Nie enthalten: die Ordner von EvoBackup, alte .sql-Backups und symbolische Links. Bei Evolution 3 werden die Ordner für Cache, Logs und Sitzungen leer hinzugefügt.';
+$_lang['help_folders'] = 'Ordner und Größen werden von der Website gelesen. Ein Ordner in assets, der nicht zu Evolution gehört, z. B. assets/galleries, ist in jedem Backup-Typ enthalten.';
+$_lang['help_full_backup'] = 'Die ganze Website: assets, manager, core und die Dateien im Hauptverzeichnis.';
+$_lang['help_gz'] = 'In der Modulkonfiguration lassen sich die .sql-Dateien komprimieren (.sql.gz). Der Backup Manager von Evolution 1.4 zeigt komprimierte Dateien nicht an.';
+$_lang['help_keep'] = 'Automatisches Aufräumen: festlegen, wie viele Archive und Datenbank-Backups bleiben. Gelöscht werden nur Backups von EvoBackup, nach jedem neuen Backup.';
+$_lang['help_light_backup'] = 'Die Inhalte der Website: Bilder, Dateien, Templates und eigene Ordner in assets.';
+$_lang['help_medium_backup'] = 'Klein, dazu Snippets, Plugins, Module und die Konfigurationsdateien.';
+$_lang['help_open'] = 'Klicken, um die Hilfe auf der Seite zu öffnen';
+$_lang['help_page'] = 'Hilfe auf der Seite';
+$_lang['help_restore'] = 'Vor einer Wiederherstellung wird die ganze Datei geprüft und die aktuelle Datenbank gesichert. Unvollständige Dateien und Dateien mit anderem Tabellenpräfix werden abgelehnt.';
+$_lang['help_while'] = 'Während eines Backups bleibt der Manager nutzbar. Ein abgebrochenes Backup erscheint nicht in der Liste und seine Teildateien werden gelöscht.';
+$_lang['help_zip'] = 'Archive mit _db im Namen enthalten auch die Datenbank als .sql-Datei.';
+$_lang['include_db_to_zip'] = 'Datenbank in das Archiv aufnehmen';
+$_lang['invalid_file'] = 'Datei nicht gefunden oder nicht erlaubt';
+$_lang['invalid_request'] = 'Ungültige oder abgelaufene Anfrage. Modul neu laden und erneut versuchen.';
+$_lang['is_link'] = 'symbolischer Link: nicht enthalten';
+$_lang['is_not_writable'] = 'ist NICHT beschreibbar!';
+$_lang['keep_all'] = 'Alte Backups werden nicht automatisch gelöscht: Die Anzahl legt die Modulkonfiguration fest.';
+$_lang['keep_info'] = 'EvoBackup behält hier nur seine letzten [+n+] Backups (Modulkonfiguration).';
+$_lang['light_backup'] = 'Klein';
+$_lang['manage_backup'] = 'Von EvoBackup erstellte Backup-Archive verwalten';
+$_lang['manage_modx_backup'] = '.sql-Backups des Systems verwalten';
+$_lang['manager_config_file'] = 'Konfiguration';
+$_lang['medium_backup'] = 'Mittel';
+$_lang['no_backups'] = 'Noch keine Backups.';
+$_lang['note'] = 'Notiz';
+$_lang['note_placeholder'] = 'z. B. vor dem Update';
+$_lang['nothing_selected'] = 'Nichts ausgewählt: mindestens einen Ordner oder eine Datei wählen oder "Nur Datenbank" verwenden.';
+$_lang['opt_backup_dir'] = 'Speicherort der .zip-Archive: relativ zum Stammverzeichnis oder als absoluter Pfad, auch außerhalb des öffentlichen Ordners. Bei einer Änderung musst du alte Archive selbst verschieben.';
+$_lang['opt_custom'] = 'Eigene Dateien oder Ordner im Stammverzeichnis, je Feld einer, zum Beispiel shop oder google123.html: Sie gehören dann zum vollständigen Backup.';
+$_lang['opt_dump_logs'] = 'true sichert auch den Inhalt des Ereignis- und des Manager-Protokolls. Mit false behält eine Wiederherstellung die aktuellen Protokolle.';
+$_lang['opt_email'] = 'yes sendet nach jedem Backup eine E-Mail mit dem Download-Link. Der Link verlangt die Anmeldung im Manager. Mehrere Adressen mit Komma trennen.';
+$_lang['opt_extra_tables'] = 'Tabellen ohne das Präfix der Website, die jedes Datenbank-Backup enthalten soll, durch Kommas getrennt. shop_* nimmt alle, die mit shop_ beginnen. Bei einem neuen Archiv sind sie schon markiert.';
+$_lang['opt_extract_dir'] = 'Wohin Archive entpackt werden, relativ zum Stammverzeichnis. Leer bedeutet das Stammverzeichnis selbst: Die Dateien der Website werden überschrieben.';
+$_lang['opt_keep'] = 'Wie viele von EvoBackup erstellte Backups bleiben. Nach jedem neuen werden die ältesten gelöscht. 0 behält alle.';
+$_lang['opt_limits'] = 'Zeit und Speicher, die PHP nutzen darf. Erhöhe sie, wenn ein Backup auf einer großen Website abbricht. Manche Hoster setzen ein eigenes, niedrigeres Limit.';
+$_lang['other_help'] = 'Kein Backup-Typ enthält sie: hier bei Bedarf auswählen oder in der Modulkonfiguration eintragen, damit sie im vollständigen Backup sind.';
+$_lang['protect_info'] = 'Die Backup-Ordner sind mit .htaccess geschützt (Apache, LiteSpeed). Unter nginx muss der Zugriff auf diese Ordner in der Serverkonfiguration gesperrt werden, oder es wird ein Ordner außerhalb des Document Root verwendet.';
+$_lang['restore_failed'] = 'Wiederherstellung abgebrochen: Fehler in der SQL-Datei';
+$_lang['restore_incomplete'] = 'Die Datei ist unvollständig: Sie bricht vor dem Ende ab. Backup neu erstellen oder erneut herunterladen.';
+$_lang['restore_locked'] = 'Einige Ressourcen oder Elemente sind zur Bearbeitung geöffnet. Vor der Wiederherstellung schließen (oder die anderen Benutzer bitten, sich abzumelden).';
+$_lang['restore_no_tables'] = 'Die Datei enthält keine Tabellen.';
+$_lang['restore_other_prefix'] = 'Die Datei hat ein anderes Tabellenpräfix (sie enthält die Tabelle "[+table+]", diese Website verwendet "[+prefix+]"): Sie würde die Tabellen dieser Website nicht ersetzen.';
+$_lang['restore_safety'] = 'Vor der Wiederherstellung wurde ein Backup der aktuellen Datenbank gespeichert';
+$_lang['restore_safety_failed'] = 'Das Sicherheits-Backup der aktuellen Datenbank konnte nicht erstellt werden: Wiederherstellung abgebrochen';
 $_lang['restore_sql_confirm'] = 'Wirklich wiederherstellen:';
 $_lang['restore_sql_info'] = 'Beim Wiederherstellen dieses .sql-Backups werden alle Daten der Datenbank überschrieben. Dieser Vorgang kann sehr gefährlich sein!';
-$_lang['Processing_Backup'] = 'Backup läuft. Bitte warten';
-$_lang['invalid_request'] = 'Ungültige oder abgelaufene Anfrage. Modul neu laden und erneut versuchen.';
-$_lang['invalid_file'] = 'Datei nicht gefunden oder nicht erlaubt';
-$_lang['zip_missing'] = 'Die PHP-Erweiterung zip (ZipArchive) ist nicht installiert: Archive können weder erstellt noch entpackt werden.';
-$_lang['unable_to_create_dir'] = 'Verzeichnis kann nicht erstellt werden';
-$_lang['snapshot_folder'] = 'Ordner der Datenbank-Backups';
-$_lang['backup_summary'] = '[+files+] Dateien, [+size+]';
-$_lang['db_summary'] = '[+tables+] Tabellen, [+rows+] Zeilen, [+size+]';
-$_lang['files_skipped'] = 'Nicht lesbare Dateien oder Ordner (nicht enthalten)';
-$_lang['email_sent'] = 'E-Mail gesendet an';
-$_lang['email_failed'] = 'E-Mail konnte nicht gesendet werden an';
-$_lang['restore_locked'] = 'Einige Ressourcen oder Elemente sind zur Bearbeitung geöffnet. Vor der Wiederherstellung schließen (oder die anderen Benutzer bitten, sich abzumelden).';
-$_lang['restore_safety'] = 'Vor der Wiederherstellung wurde ein Backup der aktuellen Datenbank gespeichert';
-$_lang['restore_failed'] = 'Wiederherstellung abgebrochen: Fehler in der SQL-Datei';
 $_lang['restore_statements'] = 'Ausgeführte SQL-Anweisungen';
-$_lang['restore_safety_failed'] = 'Das Sicherheits-Backup der aktuellen Datenbank konnte nicht erstellt werden: Wiederherstellung abgebrochen';
-$_lang['protect_info'] = 'Die Backup-Ordner sind mit .htaccess geschützt (Apache, LiteSpeed). Unter nginx muss der Zugriff auf diese Ordner in der Serverkonfiguration gesperrt werden, oder es wird ein Ordner außerhalb des Document Root verwendet.';
-$_lang['extract_root_warning'] = 'Der Entpack-Ordner ist das Hauptverzeichnis der Website: Beim Entpacken eines Archivs werden die Dateien der Website überschrieben!';
-$_lang['download_link'] = 'Herunterladen (Manager-Anmeldung erforderlich)';
-$_lang['db_driver_unsupported'] = 'Backup und Wiederherstellung der Datenbank funktionieren nur mit MySQL/MariaDB (diese Website verwendet: [+driver+]). Für die Datenbank den Backup-Manager von Evolution verwenden.';
-$_lang['email_open_module'] = 'Zum Herunterladen den Manager öffnen (Module > EvoBackup)';
-$_lang['core_backup'] = 'Core-Backup (Evo 3)';
-$_lang['whole_core'] = 'mit vendor, ohne storage: Cache, Logs, Sitzungen';
+$_lang['restore_tables'] = 'Die Datei enthält auch Tabellen, die nicht zu dieser Website gehören. Wenn du fortfährst, werden diese Tabellen überschrieben: [+tables+].';
+$_lang['restore_untouched'] = 'Die Datenbank wurde nicht verändert.';
+$_lang['retention_done'] = 'Alte Backups gelöscht';
+$_lang['selected_size'] = 'Ausgewählt';
+$_lang['settings_module'] = 'Konfiguration';
+$_lang['stopped'] = 'Das Backup wurde vom Server abgebrochen (Zeit- oder Speicherlimit). Limits in der Modulkonfiguration erhöhen oder weniger Ordner auswählen.';
+$_lang['tab_backup'] = 'Neues Backup';
+$_lang['tables_help'] = 'Tabellen ohne das Präfix dieser Website: Sie können zu einem anderen Programm oder einer anderen Website gehören. Die markierten werden zusammen mit der Datenbank der Website gesichert.';
+$_lang['tables_n'] = '[+n+] Tabellen';
+$_lang['unable_to_backup_db'] = 'Datenbank-Backup nicht möglich';
+$_lang['without_sql'] = 'ohne die .sql-Backups';
+$_lang['without_storage'] = 'ohne Cache, Logs und Sitzungen';
+$_lang['zip_missing'] = 'Die PHP-Erweiterung zip (ZipArchive) ist nicht installiert: Archive können weder erstellt noch entpackt werden.';

@@ -14,6 +14,80 @@ class EvoBackupImporter
 {
     /** @var int */
     public $chunkSize = 1048576;
+    /** @var bool the last file read by statements() ended after a complete statement */
+    public $complete = false;
+    /** @var string the last bytes read by statements() */
+    protected $tail = '';
+
+    /**
+     * @param resource $fh
+     * @return string
+     */
+    protected function read($fh)
+    {
+        $chunk = (string)@fread($fh, $this->chunkSize);
+        if ($chunk !== '') {
+            $this->tail = substr($this->tail . $chunk, -4096);
+        }
+        return $chunk;
+    }
+
+    /**
+     * Reads the whole file without executing it, to refuse a wrong file while
+     * the database is still untouched.
+     *
+     * @param string $path
+     * @param string $prefix table prefix of the site
+     * @return array error ('', 'incomplete', 'no_tables', 'other_prefix'), table (example of a table found),
+     *               others (tables without the prefix that the file writes)
+     */
+    public function inspect($path, $prefix)
+    {
+        $found = false;
+        $others = array();
+        foreach ($this->statements($path) as $sql) {
+            // INSERT: the name is at the beginning, no need to look at the whole statement
+            if (preg_match('/^\s*(?:(CREATE\s+TABLE(?:\s+IF\s+NOT\s+EXISTS)?|(?:INSERT|REPLACE)(?:\s+IGNORE)?\s+INTO)|DROP\s+TABLE(?:\s+IF\s+EXISTS)?|TRUNCATE(?:\s+TABLE)?)\s+(?:`[^`]+`\.)?(?:`((?:[^`]|``)+)`|([^`\s(;]+))/i', substr($sql, 0, 400), $m)) {
+                $name = isset($m[3]) && $m[3] !== '' ? $m[3] : str_replace('``', '`', $m[2]);
+                if ($prefix === '' || strpos($name, $prefix) === 0) {
+                    $found = $found || $m[1] !== '';
+                } else {
+                    $others[$name] = true;
+                }
+            }
+        }
+        $others = array_map('strval', array_keys($others));
+        $complete = $this->complete;
+        // these dumps say at the end that they are complete
+        $head = self::head($path);
+        if (preg_match('/^# Description: (?:Auto)?EvoBackup [2-9]|^-- (?:MySQL|MariaDB) dump /m', $head) && strpos($this->tail, 'Dump completed') === false) {
+            $complete = false;
+        }
+        if (!$complete) {
+            return array('error' => 'incomplete', 'table' => '', 'others' => $others);
+        }
+        if (!$found) {
+            return array('error' => count($others) ? 'other_prefix' : 'no_tables', 'table' => count($others) ? $others[0] : '', 'others' => $others);
+        }
+        return array('error' => '', 'table' => '', 'others' => $others);
+    }
+
+    /**
+     * Beginning of a .sql or .sql.gz file
+     *
+     * @param string $path
+     * @return string
+     */
+    public static function head($path)
+    {
+        $fh = @fopen((substr($path, -3) === '.gz') ? 'compress.zlib://' . $path : $path, 'rb');
+        if (!$fh) {
+            return '';
+        }
+        $head = (string)@fread($fh, 3000);
+        fclose($fh);
+        return $head;
+    }
 
     /**
      * Returns the statements of a .sql file one at a time.
@@ -33,7 +107,9 @@ class EvoBackupImporter
         if (!$fh) {
             throw new RuntimeException('Unable to open ' . $path);
         }
-        $buf = (string)fread($fh, $this->chunkSize);
+        $this->complete = false;
+        $this->tail = '';
+        $buf = $this->read($fh);
         if (strncmp($buf, "\xEF\xBB\xBF", 3) === 0) {
             $buf = substr($buf, 3);
         }
@@ -46,7 +122,7 @@ class EvoBackupImporter
         while (true) {
             // make sure at least 3 bytes are available (for "-- ", "/*!", "\x")
             if (!$eof && $len - $pos < 3) {
-                $buf = (string)substr($buf, $pos) . (string)fread($fh, $this->chunkSize);
+                $buf = (string)substr($buf, $pos) . $this->read($fh);
                 $pos = 0;
                 $len = strlen($buf);
                 $eof = feof($fh);
@@ -170,6 +246,8 @@ class EvoBackupImporter
         }
         fclose($fh);
         $s = trim($stmt);
+        // a comment on the last line is fine, an open string or a statement without ";" is not
+        $this->complete = ($s === '' && ($state === 0 || $state === 4));
         if ($s !== '') {
             yield $s;
         }
@@ -186,7 +264,7 @@ class EvoBackupImporter
         if ($pos < $len && !$force) {
             return;
         }
-        $buf = (string)substr($buf, $pos) . (string)fread($fh, $this->chunkSize);
+        $buf = (string)substr($buf, $pos) . $this->read($fh);
         $pos = 0;
         $len = strlen($buf);
         $eof = feof($fh);
@@ -219,6 +297,10 @@ class EvoBackupImporter
         try {
             foreach ($this->statements($path) as $sql) {
                 $result['statements']++;
+                // the restore always goes to the database of the site
+                if (preg_match('/^(?:\/\*!\d*\s*)?(?:USE\s|(?:CREATE|DROP)\s+(?:DATABASE|SCHEMA)\b)/i', $sql)) {
+                    continue;
+                }
                 try {
                     $ok = $conn->query($sql);
                     if ($ok instanceof mysqli_result) {

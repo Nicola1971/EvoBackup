@@ -1,116 +1,146 @@
 <?php
-// ---------------------------------------------------------------
-// :: EvoBackup
-// ----------------------------------------------------------------
-//
-// 	Short Description:
-//         Backup Evo files and compress into .zip for easy download.
-//
-//   Version:
-//         1.3.3
-//
-//   Created by:
-// 	    Nicola Lambathakis http://www.tattoocms.it/
-//
-//
-// ----------------------------------------------------------------
-// :: Copyright & Licencing
-// ----------------------------------------------------------------
-//
-//   GNU General Public License (GPL - http://www.gnu.org/copyleft/gpl.html)
-//
-
-$_lang['modulename'] = 'EvoBackup';
-$_lang['backup'] = 'sauvegarde';
-$_lang['bk_manager'] = 'Gestionnaire de sauvegardes';
-$_lang['TabManageBackup'] = 'Gérer les archives';
-$_lang['TabMODxBackup'] = 'Gérer les sauvegardes de la base';
-$_lang['manage_backup'] = 'Gérer les archives créées par EvoBackup';
-$_lang['manage_modx_backup'] = 'Gérer les sauvegardes .sql du système';
-$_lang['manage_backup_descr'] = 'Télécharger ou supprimer les sauvegardes précédentes';
+/**
+ * EvoBackup 2.1.0 - francais
+ */
+$_lang['Processing_Backup'] = 'Veuillez patienter, opération en cours. Les autres pages du gestionnaire restent utilisables.';
+$_lang['TabMODxBackup'] = 'Base de données (.sql)';
+$_lang['TabManageBackup'] = 'Archives (.zip)';
+$_lang['also_tables'] = 'Autres tables incluses dans chaque sauvegarde (configuration du module) :';
+$_lang['archive_extracted'] = 'Archive extraite';
+$_lang['b_delete'] = 'Supprimer';
+$_lang['b_download'] = 'Télécharger';
+$_lang['b_extract'] = 'Extraire';
+$_lang['b_restore'] = 'Restaurer';
+$_lang['backup_button_text'] = 'Créer la sauvegarde';
+$_lang['backup_filedate'] = 'Date';
 $_lang['backup_filename'] = 'Nom du fichier';
 $_lang['backup_filesize'] = 'Taille';
-$_lang['backup_filedate'] = 'Date';
-$_lang['backup_file_options'] = 'Options';
-$_lang['delete_backup'] = 'Supprimer la sauvegarde';
-$_lang['download_backup'] = 'Télécharger la sauvegarde';
-$_lang['extract_zip_backup'] = 'Extraire l\'archive';
-$_lang['restore_sql_backup'] = 'Restaurer la sauvegarde SQL';
-$_lang['generate_backup'] = 'Créer une nouvelle archive de sauvegarde';
-$_lang['choose_backup'] = 'Choisissez le type de sauvegarde :';
-$_lang['light_backup'] = 'Sauvegarde légère';
-$_lang['medium_backup'] = 'Sauvegarde moyenne';
-$_lang['full_backup'] = 'Sauvegarde complète';
-$_lang['assets_backup'] = 'Sauvegarde de assets';
-$_lang['check_all'] = 'Tout sélectionner';
-$_lang['whole_assets'] = 'tout le dossier assets';
-$_lang['assets_user_folders'] = 'Utilisateur';
-$_lang['assets_elements_folders'] = 'Éléments';
-$_lang['assets_system_folders'] = 'Système';
-$_lang['manager_backup'] = 'Sauvegarde du manager';
-$_lang['whole_manager'] = 'tout le dossier du manager';
-$_lang['only_those_manager_files'] = 'Seulement ces fichiers et dossiers :';
-$_lang['manager_config_file'] = 'configuration';
-$_lang['manager_themes'] = 'thèmes du manager';
-$_lang['root_backup'] = 'Fichiers à la racine';
-$_lang['root_backup_descr'] = 'Choisissez les fichiers de la racine à ajouter à l\'archive';
-$_lang['db_backup'] = 'Sauvegarde de la base de données';
-$_lang['include_db_to_zip'] = 'inclure une sauvegarde .sql de la base de données';
-$_lang['custom_files_backup'] = 'Autres fichiers et dossiers';
-$_lang['backup_button_text'] = 'Sauvegarder !';
-$_lang['backupdb_button_text'] = 'Sauvegarder la base';
-$_lang['backupdbonly_button_text'] = 'Sauvegarder seulement la base';
-$_lang['close'] = 'Fermer';
-$_lang['help'] = 'Aide';
-$_lang['settings_module'] = 'Configuration';
-$_lang['help_light_backup'] = '<p>Cette sauvegarde contient seulement les fichiers nécessaires, les fichiers utilisateur et la base de données.<br/> Elle crée une archive plus petite et demande moins de mémoire et de ressources</p>';
-$_lang['help_medium_backup'] = '<p>Cette sauvegarde contient les fichiers nécessaires, les fichiers utilisateur, les éléments (snippets, modules, plugins...) et la base de données.<br/> Elle crée une archive de taille moyenne</p>';
-$_lang['help_full_backup'] = '<p>Cette sauvegarde contient les dossiers assets et manager complets (sous-dossiers personnalisés compris), les fichiers de la racine et la base de données<br/> Elle crée une archive plus grande et demande plus de mémoire et de ressources</p>';
-$_lang['archive_backup_help_title'] = 'Télécharger ou supprimer les archives .zip d\'EvoBackup';
-$_lang['archive_backup_help'] = '<p>Remarque : les archives avec le suffixe <b>_db</b> contiennent un fichier .sql avec la sauvegarde de la base de données</p><p>Les archives sans le suffixe <b>_db</b> contiennent seulement des fichiers</p>';
-$_lang['sql_backup_help_title'] = 'Télécharger ou supprimer les sauvegardes .sql';
-$_lang['sql_backup_help'] = '<p>Les sauvegardes .sql peuvent aussi être créées avec le <a href="index.php?a=93">gestionnaire de sauvegardes d\'Evolution</a></p><p>Pour des sauvegardes .sql automatiques, téléchargez et installez <a href="https://github.com/Nicola1971/AutoSnapshot1.4.x" target="_blank">AutoSnapshot</a></p>';
 $_lang['backup_successful'] = 'Sauvegarde réussie !';
+$_lang['backup_summary'] = '[+files+] fichiers, [+size+]';
+$_lang['backupdb_button_text'] = 'Sauvegarder la base';
 $_lang['backupdb_successful'] = 'Sauvegarde de la base réussie !';
+$_lang['backupdbonly_button_text'] = 'Base de données seule';
 $_lang['backupzip_successful'] = 'Archive de sauvegarde réussie !';
-$_lang['backup_directory'] = 'Le dossier de sauvegarde';
-$_lang['does_not_exist'] = 'n\'existe pas';
-$_lang['is_not_writable'] = 'n\'est PAS accessible en écriture !';
-$_lang['file'] = 'Fichier';
-$_lang['deleted'] = 'supprimé';
-$_lang['unable_to_backup_db'] = 'Impossible de sauvegarder la base de données';
-$_lang['archive_extracted'] = 'Archive extraite';
+$_lang['before_zip'] = 'avant compression';
+$_lang['bk_manager'] = 'Gestionnaire de sauvegardes';
+$_lang['busy'] = 'Une autre sauvegarde, restauration ou extraction est en cours. Réessayez une fois terminée.';
+$_lang['check_all'] = 'Tout sélectionner';
+$_lang['choose_backup'] = 'Choisissez le type de sauvegarde :';
+$_lang['close'] = 'Fermer';
+$_lang['contents'] = 'Contenu';
+$_lang['custom_files_backup'] = 'Autres fichiers et dossiers';
+$_lang['custom_type'] = 'Sélection personnalisée';
+$_lang['db_driver_unsupported'] = 'La sauvegarde et la restauration de la base fonctionnent seulement avec MySQL/MariaDB (ce site utilise : [+driver+]). Pour la base de données, utilisez le gestionnaire de sauvegardes d\'Evolution.';
 $_lang['db_extracted'] = 'Base de données restaurée';
-$_lang['error_open_archive'] = 'Impossible d\'ouvrir l\'archive';
+$_lang['db_summary'] = '[+tables+] tables, [+rows+] lignes, [+size+]';
 $_lang['delete_confirm'] = 'Voulez-vous vraiment supprimer';
 $_lang['delete_confirm_info'] = 'Les fichiers supprimés ne pourront pas être récupérés !';
-$_lang['extract_zip_confirm'] = 'Voulez-vous vraiment extraire';
-$_lang['extract_to'] = 'dans';
-$_lang['backup_folder'] = 'Dossier de sauvegarde';
+$_lang['delete_selected'] = 'Supprimer la sélection';
+$_lang['delete_selected_confirm'] = 'Sauvegardes à supprimer : [+n+]. Continuer ?';
+$_lang['deleted'] = 'Supprimés';
+$_lang['doc_config'] = 'Configuration du module';
+$_lang['doc_config_where'] = 'Cliquez sur "[+button+]" en haut à droite et ouvrez l’onglet de configuration. Il faut le droit de modifier les modules.';
+$_lang['doc_copy'] = 'Téléchargez les sauvegardes importantes et gardez-en une copie ailleurs : si le serveur est perdu, ses sauvegardes le sont aussi.';
+$_lang['doc_db'] = '"[+add+]" réunit fichiers et base de données dans un seul .zip. "[+only+]" crée seulement le fichier .sql, visible dans l’onglet de la base de données.';
+$_lang['doc_extract'] = 'Chaque archive est extraite dans son propre dossier, à l’intérieur du dossier d’extraction : le site ne change pas.';
+$_lang['doc_list'] = 'Chaque ligne montre la note et le contenu de la sauvegarde. Cliquez sur le titre d’une colonne pour trier la liste, cochez plusieurs lignes pour les supprimer ensemble.';
+$_lang['doc_more'] = 'Bon à savoir';
+$_lang['doc_option'] = 'Option';
+$_lang['doc_page'] = 'Chaque onglet a une courte aide en haut. "[+button+]", en haut à droite, ou le point d’interrogation à côté du titre l’affiche ou la masque. Ce navigateur retient votre choix pour tous les onglets.';
+$_lang['doc_page_check'] = 'Afficher l’aide sur la page';
+$_lang['doc_perm'] = 'Le module fonctionne pour les utilisateurs qui ont le droit d’utiliser le Backup Manager d’Evolution.';
+$_lang['doc_site'] = 'Remettre en place un site complet depuis une archive';
+$_lang['doc_site_files'] = 'Extrayez l’archive et copiez ses fichiers sur ceux du site, par FTP ou avec le gestionnaire de fichiers de l’hébergeur.';
+$_lang['doc_site_new'] = 'Si le manager ne s’ouvre pas, ou sur un nouveau serveur, importez le fichier .sql avec phpMyAdmin et réglez l’accès à la base de données dans [+file+].';
+$_lang['doc_site_restore'] = 'Ouvrez "[+tab+]" et cliquez sur "[+button+]" pour ce fichier.';
+$_lang['doc_site_sql'] = 'Le fichier .sql est dans le dossier principal de l’archive (noms avec _db). Déplacez-le dans [+dir+] : à la racine du site, n’importe qui pourrait le télécharger.';
+$_lang['doc_sqllist'] = 'La liste montre toutes les sauvegardes .sql de [+dir+], y compris celles d’AutoSnapshot et du Backup Manager d’Evolution.';
+$_lang['doc_steps'] = 'Choisissez un type de sauvegarde, cochez ou décochez les dossiers, écrivez une note si vous voulez et cliquez sur "[+button+]".';
+$_lang['doc_title'] = 'Guide d’EvoBackup';
+$_lang['doc_value'] = 'Valeur actuelle';
+$_lang['doc_what'] = 'À quoi elle sert';
+$_lang['download_backup'] = 'Télécharger la sauvegarde';
+$_lang['download_link'] = 'Télécharger (connexion au manager requise)';
+$_lang['email_failed'] = 'Impossible d\'envoyer l\'e-mail à';
+$_lang['email_open_module'] = 'Ouvrez le manager (Modules > EvoBackup) pour la télécharger';
+$_lang['email_sent'] = 'E-mail envoyé à';
+$_lang['error_open_archive'] = 'Impossible d\'ouvrir l\'archive';
 $_lang['extract_folder'] = 'Dossier d\'extraction';
+$_lang['extract_root_warning'] = 'Le dossier d\'extraction est la racine du site : extraire une archive écrasera les fichiers du site !';
+$_lang['extract_to'] = 'dans';
+$_lang['extract_zip_confirm'] = 'Voulez-vous vraiment extraire';
 $_lang['extract_zip_info'] = 'Extraire une archive à la racine du site écrase tous les fichiers existants. Cette opération peut être très dangereuse !';
+$_lang['file'] = 'Fichier';
+$_lang['files_in'] = 'fichiers dans [+dir+]';
+$_lang['files_n'] = '[+n+] fichiers';
+$_lang['files_skipped'] = 'Fichiers ou dossiers illisibles (non inclus)';
+$_lang['folder'] = 'Dossier';
+$_lang['full_backup'] = 'Complète';
+$_lang['generate_backup'] = 'Créer une nouvelle archive de sauvegarde';
+$_lang['group_other'] = 'Autres dossiers du site';
+$_lang['group_root'] = 'Racine du site';
+$_lang['group_tables'] = 'Autres tables de la base de données';
+$_lang['help'] = 'Aide';
+$_lang['help_auto'] = 'Pour des sauvegardes automatiques, base de données seule ou avec les fichiers, il y a le plugin';
+$_lang['help_close'] = 'Cliquez pour fermer l’aide sur la page';
+$_lang['help_excluded'] = 'Jamais inclus : les dossiers d\'EvoBackup, les anciennes sauvegardes .sql et les liens symboliques. Sous Evolution 3, les dossiers de cache, journaux et sessions sont ajoutés vides.';
+$_lang['help_folders'] = 'Les dossiers et leur taille sont lus sur le site. Un dossier d\'assets qui ne fait pas partie d\'Evolution, comme assets/galleries, est dans tous les types de sauvegarde.';
+$_lang['help_full_backup'] = 'Tout le site : assets, manager, core et les fichiers de la racine.';
+$_lang['help_gz'] = 'La configuration du module permet de compresser les fichiers .sql (.sql.gz). Le Backup Manager d\'Evolution 1.4 n\'affiche pas les fichiers compressés.';
+$_lang['help_keep'] = 'Nettoyage automatique : indiquez combien d\'archives et de sauvegardes de la base conserver. Seules les sauvegardes faites par EvoBackup sont supprimées, après chaque nouvelle sauvegarde.';
+$_lang['help_light_backup'] = 'Le contenu du site : images, fichiers, modèles et vos propres dossiers dans assets.';
+$_lang['help_medium_backup'] = 'Légère, plus les snippets, plugins, modules et fichiers de configuration.';
+$_lang['help_open'] = 'Cliquez pour ouvrir l’aide sur la page';
+$_lang['help_page'] = 'Aide sur la page';
+$_lang['help_restore'] = 'Avant une restauration, tout le fichier est vérifié et la base actuelle est sauvegardée. Les fichiers incomplets ou avec un autre préfixe de tables sont refusés.';
+$_lang['help_while'] = 'Pendant une sauvegarde, le gestionnaire reste utilisable. Une sauvegarde interrompue n\'apparaît pas dans la liste et ses fichiers partiels sont supprimés.';
+$_lang['help_zip'] = 'Les archives avec _db dans le nom contiennent aussi la base de données, sous forme de fichier .sql.';
+$_lang['include_db_to_zip'] = 'ajouter la base de données à l\'archive';
+$_lang['invalid_file'] = 'Fichier introuvable ou non autorisé';
+$_lang['invalid_request'] = 'Requête non valide ou expirée. Rechargez le module et réessayez.';
+$_lang['is_link'] = 'lien symbolique : non inclus';
+$_lang['is_not_writable'] = 'n\'est PAS accessible en écriture !';
+$_lang['keep_all'] = 'Les anciennes sauvegardes ne sont pas supprimées automatiquement : la configuration du module fixe le nombre à conserver.';
+$_lang['keep_info'] = 'EvoBackup ne conserve ici que ses [+n+] dernières sauvegardes (configuration du module).';
+$_lang['light_backup'] = 'Légère';
+$_lang['manage_backup'] = 'Gérer les archives créées par EvoBackup';
+$_lang['manage_modx_backup'] = 'Gérer les sauvegardes .sql du système';
+$_lang['manager_config_file'] = 'configuration';
+$_lang['medium_backup'] = 'Moyenne';
+$_lang['no_backups'] = 'Aucune sauvegarde pour le moment.';
+$_lang['note'] = 'Note';
+$_lang['note_placeholder'] = 'ex. avant la mise à jour';
+$_lang['nothing_selected'] = 'Rien de sélectionné : choisissez au moins un dossier ou un fichier, ou utilisez « Base de données seule ».';
+$_lang['opt_backup_dir'] = 'Où sont enregistrées les archives .zip : relatif à la racine du site ou chemin absolu, même hors du dossier public. Si vous le changez, déplacez vous-même les anciennes archives.';
+$_lang['opt_custom'] = 'Vos fichiers ou dossiers à la racine du site, un par champ, comme shop ou google123.html : ils font alors partie de la sauvegarde complète.';
+$_lang['opt_dump_logs'] = 'true enregistre aussi le contenu du journal des événements et du journal du manager. Avec false, une restauration garde les journaux actuels.';
+$_lang['opt_email'] = 'yes envoie un e-mail après chaque sauvegarde, avec le lien de téléchargement. Le lien demande la connexion au manager. Séparez plusieurs adresses par des virgules.';
+$_lang['opt_extra_tables'] = 'Tables sans le préfixe du site à enregistrer dans chaque sauvegarde de la base, séparées par des virgules. shop_* prend toutes celles qui commencent par shop_. Dans une nouvelle archive, elles sont déjà cochées.';
+$_lang['opt_extract_dir'] = 'Où les archives sont extraites, relatif à la racine du site. Vide : la racine elle-même, les fichiers du site sont écrasés.';
+$_lang['opt_keep'] = 'Combien de sauvegardes créées par EvoBackup garder. Après chaque nouvelle, les plus anciennes sont supprimées. 0 les garde toutes.';
+$_lang['opt_limits'] = 'Temps et mémoire que PHP peut utiliser. Augmentez-les si une sauvegarde s’arrête sur un grand site. Certains hébergeurs imposent leur propre limite, plus basse.';
+$_lang['other_help'] = 'Aucun type de sauvegarde ne les inclut : cochez-les ici si besoin, ou ajoutez-les à la configuration du module pour les avoir dans la sauvegarde complète.';
+$_lang['protect_info'] = 'Les dossiers de sauvegarde sont protégés par .htaccess (Apache, LiteSpeed). Avec nginx, il faut interdire l\'accès à ces dossiers dans la configuration du serveur, ou choisir un dossier en dehors de la racine web.';
+$_lang['restore_failed'] = 'Restauration interrompue : erreur dans le fichier SQL';
+$_lang['restore_incomplete'] = 'Le fichier est incomplet : il s\'arrête avant la fin. Refaites ou retéléchargez la sauvegarde.';
+$_lang['restore_locked'] = 'Des ressources ou des éléments sont ouverts en modification. Fermez-les (ou demandez aux autres utilisateurs de se déconnecter) avant la restauration.';
+$_lang['restore_no_tables'] = 'Le fichier ne contient aucune table.';
+$_lang['restore_other_prefix'] = 'Le fichier a un autre préfixe de tables (il contient la table « [+table+] », ce site utilise « [+prefix+] ») : il ne remplacerait pas les tables de ce site.';
+$_lang['restore_safety'] = 'Avant la restauration, une sauvegarde de la base actuelle a été enregistrée';
+$_lang['restore_safety_failed'] = 'Impossible de créer la sauvegarde de sécurité de la base actuelle : restauration annulée';
 $_lang['restore_sql_confirm'] = 'Voulez-vous vraiment restaurer';
 $_lang['restore_sql_info'] = 'Restaurer cette sauvegarde .sql écrase toutes les données de la base. Cette opération peut être très dangereuse !';
-$_lang['Processing_Backup'] = 'Sauvegarde en cours. Veuillez patienter';
-$_lang['invalid_request'] = 'Requête non valide ou expirée. Rechargez le module et réessayez.';
-$_lang['invalid_file'] = 'Fichier introuvable ou non autorisé';
-$_lang['zip_missing'] = 'L\'extension PHP zip (ZipArchive) n\'est pas installée : impossible de créer ou d\'extraire des archives.';
-$_lang['unable_to_create_dir'] = 'Impossible de créer le dossier';
-$_lang['snapshot_folder'] = 'Dossier des sauvegardes de la base';
-$_lang['backup_summary'] = '[+files+] fichiers, [+size+]';
-$_lang['db_summary'] = '[+tables+] tables, [+rows+] lignes, [+size+]';
-$_lang['files_skipped'] = 'Fichiers ou dossiers illisibles (non inclus)';
-$_lang['email_sent'] = 'E-mail envoyé à';
-$_lang['email_failed'] = 'Impossible d\'envoyer l\'e-mail à';
-$_lang['restore_locked'] = 'Des ressources ou des éléments sont ouverts en modification. Fermez-les (ou demandez aux autres utilisateurs de se déconnecter) avant la restauration.';
-$_lang['restore_safety'] = 'Avant la restauration, une sauvegarde de la base actuelle a été enregistrée';
-$_lang['restore_failed'] = 'Restauration interrompue : erreur dans le fichier SQL';
 $_lang['restore_statements'] = 'Instructions SQL exécutées';
-$_lang['restore_safety_failed'] = 'Impossible de créer la sauvegarde de sécurité de la base actuelle : restauration annulée';
-$_lang['protect_info'] = 'Les dossiers de sauvegarde sont protégés par .htaccess (Apache, LiteSpeed). Avec nginx, il faut interdire l\'accès à ces dossiers dans la configuration du serveur, ou choisir un dossier en dehors de la racine web.';
-$_lang['extract_root_warning'] = 'Le dossier d\'extraction est la racine du site : extraire une archive écrasera les fichiers du site !';
-$_lang['download_link'] = 'Télécharger (connexion au manager requise)';
-$_lang['db_driver_unsupported'] = 'La sauvegarde et la restauration de la base fonctionnent seulement avec MySQL/MariaDB (ce site utilise : [+driver+]). Pour la base de données, utilisez le gestionnaire de sauvegardes d\'Evolution.';
-$_lang['email_open_module'] = 'Ouvrez le manager (Modules > EvoBackup) pour la télécharger';
-$_lang['core_backup'] = 'Sauvegarde du core (Evo 3)';
-$_lang['whole_core'] = 'avec vendor, sans storage : cache, journaux, sessions';
+$_lang['restore_tables'] = 'Le fichier contient aussi des tables qui ne font pas partie de ce site. Si vous continuez, ces tables seront écrasées : [+tables+].';
+$_lang['restore_untouched'] = 'La base de données n\'a pas été modifiée.';
+$_lang['retention_done'] = 'Anciennes sauvegardes supprimées';
+$_lang['selected_size'] = 'Sélection';
+$_lang['settings_module'] = 'Configuration';
+$_lang['stopped'] = 'La sauvegarde a été interrompue par le serveur (limite de temps ou de mémoire). Augmentez les limites dans la configuration du module ou sélectionnez moins de dossiers.';
+$_lang['tab_backup'] = 'Nouvelle sauvegarde';
+$_lang['tables_help'] = 'Tables sans le préfixe de ce site : elles peuvent appartenir à un autre programme ou à un autre site. Celles qui sont cochées sont enregistrées avec la base de données du site.';
+$_lang['tables_n'] = '[+n+] tables';
+$_lang['unable_to_backup_db'] = 'Impossible de sauvegarder la base de données';
+$_lang['without_sql'] = 'sans les sauvegardes .sql';
+$_lang['without_storage'] = 'sans cache, journaux ni sessions';
+$_lang['zip_missing'] = 'L\'extension PHP zip (ZipArchive) n\'est pas installée : impossible de créer ou d\'extraire des archives.';

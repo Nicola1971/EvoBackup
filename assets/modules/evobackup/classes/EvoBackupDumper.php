@@ -2,18 +2,20 @@
 /**
  * EvoBackupDumper
  *
- * Streaming MySQL/MariaDB dump for Evolution CMS.
- * Derived from the dump engine of AutoSnapshot 1.3.5 (Nicola Lambathakis):
+ * Streaming MySQL/MariaDB dump for Evolution CMS:
  * - rows are read with an unbuffered query (MYSQLI_USE_RESULT), so a big table
  *   is never loaded in memory;
  * - the connection uses time_zone +00:00 like the header of the dump, so
  *   TIMESTAMP columns are restored with the same value;
  * - NULL values are kept, rows are grouped in multi-row INSERT statements;
+ * - all the tables are read at the same point in time: a snapshot for InnoDB,
+ *   a short read lock when there are MyISAM tables (Evo 1.4);
  * - only BASE TABLEs with the given prefix are dumped (`_` in the prefix is
  *   not a LIKE wildcard any more).
  *
  * Every statement ends with ";\n" and values never contain a raw newline, so
  * the file can also be restored by the Backup Manager of Evolution (a=93).
+ * A path ending with .gz or .gz.part is written compressed.
  */
 class EvoBackupDumper
 {
@@ -153,6 +155,105 @@ class EvoBackupDumper
     }
 
     /**
+     * Tables (BASE TABLE) of the same database without the prefix of the site:
+     * another program, another site...
+     *
+     * @param mysqli $conn
+     * @return array name => size in bytes
+     */
+    public function getOtherTables($conn = null)
+    {
+        if ((string)$this->cfg['prefix'] === '') {
+            return array();
+        }
+        $own = ($conn === null);
+        if ($own) {
+            $conn = $this->connect();
+        }
+        $tables = array();
+        $rs = $this->query($conn, 'SHOW TABLE STATUS');
+        while ($row = $rs->fetch_assoc()) {
+            // a view has no engine, a broken table neither
+            if ($row['Engine'] !== null && strpos($row['Name'], $this->cfg['prefix']) !== 0) {
+                $tables[$row['Name']] = (int)$row['Data_length'] + (int)$row['Index_length'];
+            }
+        }
+        $rs->free();
+        if ($own) {
+            $conn->close();
+        }
+        ksort($tables);
+        return $tables;
+    }
+
+    /**
+     * Freezes the content of $tables for the following SELECTs.
+     *
+     * @param mysqli $conn
+     * @param array $tables
+     * @return bool true if the tables are locked: only they can be read until UNLOCK TABLES
+     */
+    protected function freeze($conn, array $tables)
+    {
+        $transactional = true;
+        $rs = $this->query($conn, 'SHOW TABLE STATUS');
+        while ($row = $rs->fetch_assoc()) {
+            if (in_array($row['Name'], $tables, true) && strcasecmp((string)$row['Engine'], 'InnoDB') !== 0) {
+                $transactional = false;
+            }
+        }
+        $rs->free();
+        try {
+            if ($transactional) {
+                $this->query($conn, 'SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+                $this->query($conn, 'START TRANSACTION WITH CONSISTENT SNAPSHOT');
+                return false;
+            }
+            if (count($tables)) {
+                $this->query($conn, 'SET SESSION lock_wait_timeout = 15');
+                $this->query($conn, 'LOCK TABLES ' . implode(' READ, ', array_map(array($this, 'quoteName'), $tables)) . ' READ');
+                return true;
+            }
+        } catch (RuntimeException $e) {
+            // no LOCK TABLES privilege, or a table busy for too long: the backup is made anyway
+        }
+        return false;
+    }
+
+    /**
+     * @param string $name
+     * @return string
+     */
+    protected function quoteName($name)
+    {
+        return '`' . str_replace('`', '``', $name) . '`';
+    }
+
+    /**
+     * Columns to write in the INSERT statements: generated columns cannot be inserted.
+     *
+     * @param mysqli $conn
+     * @param string $qt quoted table name
+     * @return string '' for all the columns, or "`a`,`b`"
+     */
+    protected function insertColumns($conn, $qt)
+    {
+        $columns = array();
+        $generated = false;
+        $rs = $this->query($conn, 'SHOW COLUMNS FROM ' . $qt);
+        while ($row = $rs->fetch_assoc()) {
+            // "DEFAULT_GENERATED" (MySQL 8) is only a default value
+            if (preg_match('/\b(VIRTUAL|STORED|PERSISTENT)\b/i', $row['Extra'])) {
+                $generated = true;
+            } else {
+                $columns[] = $this->quoteName($row['Field']);
+            }
+        }
+        $rs->free();
+        return $generated ? implode(',', $columns) : '';
+    }
+
+    /**
      * @param resource $fh
      * @param string $str
      * @throws RuntimeException
@@ -173,8 +274,10 @@ class EvoBackupDumper
      *
      * @param string $path
      * @param array $options skip_data => array of table names (structure only),
-     *                       description => string, generator => string
-     * @return array tables, rows, bytes
+     *                       extra => array of tables without the prefix to add (ignored if missing),
+     *                       live => array of table names that change all the time (not locked),
+     *                       description => string, note => string, generator => string
+     * @return array tables, rows, bytes, extra (names of the tables without the prefix)
      * @throws RuntimeException
      */
     public function dumpToFile($path, array $options = array())
@@ -185,13 +288,18 @@ class EvoBackupDumper
 
         $conn = $this->connect();
         $fh = null;
-        $stats = array('tables' => 0, 'rows' => 0, 'bytes' => 0);
+        $stats = array('tables' => 0, 'rows' => 0, 'bytes' => 0, 'extra' => array());
         try {
             $tables = $this->getTables($conn);
             if (!count($tables)) {
                 throw new RuntimeException('No tables found with prefix "' . $this->cfg['prefix'] . '"');
             }
-            $fh = @fopen($path, 'wb');
+            if (!empty($options['extra'])) {
+                $names = array_map('strval', array_keys($this->getOtherTables($conn)));
+                $stats['extra'] = array_values(array_intersect($names, array_map('strval', (array)$options['extra'])));
+                $tables = array_merge($tables, $stats['extra']);
+            }
+            $fh = preg_match('/\.gz(\.part)?$/', $path) ? @gzopen($path, 'wb6') : @fopen($path, 'wb');
             if (!$fh) {
                 throw new RuntimeException('Unable to open ' . $path . ' for writing');
             }
@@ -210,6 +318,13 @@ class EvoBackupDumper
             if ($description !== '') {
                 $h .= '# Description: ' . $this->oneLine($description) . $nl;
             }
+            if (isset($options['note']) && (string)$options['note'] !== '') {
+                $h .= '# Note: ' . $this->oneLine($options['note']) . $nl;
+            }
+            $h .= '# Tables: ' . count($tables) . $nl;
+            if (count($stats['extra'])) {
+                $h .= '# Other tables: ' . $this->oneLine(implode(', ', $stats['extra'])) . $nl;
+            }
             $h .= '#' . $nl . $nl;
             $h .= '/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;' . $nl;
             $h .= '/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;' . $nl;
@@ -221,25 +336,42 @@ class EvoBackupDumper
             $h .= "/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;" . $nl . $nl;
             $this->write($fh, $h);
 
+            // structure first: once the tables are locked the other ones cannot be read
+            $structure = array();
+            $insert = array();
             foreach ($tables as $table) {
-                $qt = '`' . str_replace('`', '``', $table) . '`';
+                $qt = $this->quoteName($table);
                 $rs = $this->query($conn, 'SHOW CREATE TABLE ' . $qt);
                 $row = $rs->fetch_row();
                 $rs->free();
                 if (!$row || !isset($row[1])) {
                     throw new RuntimeException('SHOW CREATE TABLE returned nothing for ' . $table);
                 }
+                $structure[$table] = $row[1];
+                $insert[$table] = in_array($table, $skipData, true) ? '' : $this->insertColumns($conn, $qt);
+            }
+            // sessions, locks and logs are written at every click: not locked, dumped last
+            $live = array_intersect($tables, array_merge($skipData, isset($options['live']) ? (array)$options['live'] : array()));
+            $frozen = array_values(array_diff($tables, $live));
+            $locked = $this->freeze($conn, $frozen);
+
+            foreach (array_merge($frozen, array_values($live)) as $i => $table) {
+                if ($locked && $i === count($frozen)) {
+                    $this->query($conn, 'UNLOCK TABLES');
+                    $locked = false;
+                }
+                $qt = $this->quoteName($table);
                 $noData = in_array($table, $skipData, true);
                 $out = $nl . '#' . $nl . '# Table structure for table ' . $qt . $nl . '#' . $nl . $nl;
                 if ($noData) {
                     // data not included: on restore the table is created only if missing,
                     // the current rows (ie the event log of the site) are kept
-                    $out .= preg_replace('/^CREATE TABLE /', 'CREATE TABLE IF NOT EXISTS ', $row[1], 1) . ';' . $nl . $nl;
+                    $out .= preg_replace('/^CREATE TABLE /', 'CREATE TABLE IF NOT EXISTS ', $structure[$table], 1) . ';' . $nl . $nl;
                     $out .= '# Data of ' . $qt . ' not included' . $nl;
                 } else {
                     $out .= 'DROP TABLE IF EXISTS ' . $qt . ';' . $nl;
                     // a CREATE TABLE never contains a raw ";\n", but COMMENTs may contain newlines
-                    $out .= $row[1] . ';' . $nl . $nl;
+                    $out .= $structure[$table] . ';' . $nl . $nl;
                 }
                 $this->write($fh, $out);
                 $stats['tables']++;
@@ -248,14 +380,27 @@ class EvoBackupDumper
                     continue;
                 }
 
-                $rs = $this->query($conn, 'SELECT * FROM ' . $qt, MYSQLI_USE_RESULT);
-                $prefixSql = 'INSERT INTO ' . $qt . ' VALUES' . $nl;
+                $rs = $this->query($conn, 'SELECT ' . ($insert[$table] !== '' ? $insert[$table] : '*') . ' FROM ' . $qt, MYSQLI_USE_RESULT);
+                // BIT columns are read as numbers: quoted, they would be stored as text
+                $bits = array();
+                foreach ($rs->fetch_fields() as $n => $field) {
+                    if ($field->type === MYSQLI_TYPE_BIT) {
+                        $bits[$n] = true;
+                    }
+                }
+                $prefixSql = 'INSERT INTO ' . $qt . ($insert[$table] !== '' ? ' (' . $insert[$table] . ')' : '') . ' VALUES' . $nl;
                 $buffer = '';
                 $count = 0;
                 while ($r = $rs->fetch_row()) {
                     $vals = array();
-                    foreach ($r as $v) {
-                        $vals[] = ($v === null) ? 'NULL' : "'" . $conn->real_escape_string($v) . "'";
+                    foreach ($r as $n => $v) {
+                        if ($v === null) {
+                            $vals[] = 'NULL';
+                        } elseif (isset($bits[$n])) {
+                            $vals[] = $v;
+                        } else {
+                            $vals[] = "'" . $conn->real_escape_string($v) . "'";
+                        }
                     }
                     $tuple = '(' . implode(',', $vals) . ')';
                     if ($buffer !== '' && strlen($buffer) + strlen($tuple) > $this->insertMaxBytes) {

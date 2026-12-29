@@ -14,7 +14,7 @@ if (!function_exists('evb_h')) {
      */
     function evb_h($s)
     {
-        return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
+        return htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     }
 
     /**
@@ -372,7 +372,8 @@ if (!function_exists('evb_h')) {
     }
 
     /**
-     * Absolute paths selected in the form
+     * Absolute paths of the old presets (form of EvoBackup 2.0).
+     * Not used by the module any more: AutoEvoBackup 2.0.x calls it.
      *
      * @param array $post
      * @param string $base
@@ -425,7 +426,7 @@ if (!function_exists('evb_h')) {
             }
         }
 
-        // Evo 3: core (storage is always excluded by the archiver), Blade views, .env
+        // Evo 3: core (the archiver leaves out cache, logs and sessions), Blade views, .env
         if ($core !== '') {
             if ($on('dumpcore')) {
                 $paths[] = $base . $core;
@@ -485,6 +486,7 @@ if (!function_exists('evb_h')) {
      */
     function evb_send_file($path, $name)
     {
+        evb_session_close(); // the manager stays usable during the download
         while (ob_get_level() > 0) {
             ob_end_clean();
         }
@@ -542,16 +544,6 @@ if (!function_exists('evb_h')) {
     function evb_download_url($moduleUrl, $file, $type)
     {
         return $moduleUrl . '&evb_type=' . $type . '&evb_dl=' . rawurlencode($file);
-    }
-
-    /**
-     * @return string
-     */
-    function evb_download_box($moduleUrl, $file, $type, $dir, array $l)
-    {
-        $url = evb_download_url($moduleUrl, $file, $type);
-        return '<strong><a class="textlink" href="' . evb_h($url) . '">' . evb_h($dir . $file) . '</a></strong><br /><br />'
-            . '<span class="actionButtons evobkpbuttons"><a href="' . evb_h($url) . '"><i class="fa fa-download"></i> ' . evb_h($l['download_backup']) . '</a></span>';
     }
 
     /**
@@ -668,68 +660,494 @@ if (!function_exists('evb_h')) {
     }
 
     /**
-     * Complete page (head, toolbar, messages, body)
+     * PHP keeps the session file locked for the whole request: without closing it
+     * every other page of the same user waits for the end of the backup.
+     */
+    function evb_session_close()
+    {
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Opens the session again, to save the messages.
+     *
+     * @param bool $closed value returned by evb_session_close()
+     */
+    function evb_session_open($closed)
+    {
+        if ($closed && session_status() !== PHP_SESSION_ACTIVE) {
+            @session_start();
+        }
+    }
+
+    /**
+     * One backup, restore or extraction at a time.
+     *
+     * @param string $dir
+     * @param float $wait seconds
+     * @return resource|bool lock to keep until the end, true if locks are not supported, false if busy
+     */
+    function evb_lock($dir, $wait = 0.0)
+    {
+        $fh = @fopen($dir . '.evobackup.lock', 'c+');
+        if (!$fh) {
+            return true;
+        }
+        $end = microtime(true) + $wait;
+        while (true) {
+            $busy = 0;
+            if (flock($fh, LOCK_EX | LOCK_NB, $busy)) {
+                return $fh;
+            }
+            if (!$busy) {
+                return true;
+            }
+            if (microtime(true) >= $end) {
+                fclose($fh);
+                return false;
+            }
+            usleep(100000);
+        }
+    }
+
+    /**
+     * @param resource|bool $lock
+     */
+    function evb_unlock($lock)
+    {
+        if (is_resource($lock)) {
+            flock($lock, LOCK_UN);
+            fclose($lock);
+        }
+    }
+
+    /**
+     * Mark written in the lock file while an operation runs. It stays there only if
+     * the server killed the operation. (Not in the session: Evo 3.5 saves it at the
+     * end of the request, that a killed operation never reaches.)
+     *
+     * @param resource|bool $lock
+     * @param bool $running
+     * @return bool the mark was there
+     */
+    function evb_lock_mark($lock, $running)
+    {
+        if (!is_resource($lock)) {
+            return false;
+        }
+        rewind($lock);
+        $was = (string)fread($lock, 1) !== '';
+        ftruncate($lock, 0);
+        rewind($lock);
+        if ($running) {
+            fwrite($lock, '1');
+        }
+        fflush($lock);
+        return $was;
+    }
+
+    /**
+     * Deletes the files left by an interrupted backup (time limit, server restart).
+     * Call it only while holding the lock: nothing is being written.
+     *
+     * @param array $dirs
+     * @return int
+     */
+    function evb_clean_partials(array $dirs)
+    {
+        $n = 0;
+        foreach (array_unique($dirs) as $dir) {
+            foreach ((array)@scandir($dir) as $f) {
+                // ZipArchive writes to <name>.zip.part.XXXXXX and renames it at the end
+                if (preg_match('/^evb_[0-9a-f]{12}\.sql(\.gz)?\.part$|^[A-Za-z0-9_]+_\d{4}-\d\d-\d\d-\d{6}(_db)?(_\d+)?\.zip\.part(\.[A-Za-z0-9]{6})?$/', (string)$f)
+                    && @unlink($dir . $f)) {
+                    $n++;
+                }
+            }
+        }
+        return $n;
+    }
+
+    /**
+     * Keeps the last $keep backups made by EvoBackup. Other files (snapshots of the
+     * Backup Manager, AutoSnapshot, archives uploaded by hand) are never touched.
+     *
+     * @param string $dir
+     * @param string $type zip|sql
+     * @param int $keep 0 = all
+     * @param string $current backup just made, never deleted
+     * @return array names deleted
+     */
+    function evb_retention($dir, $type, $keep, $current)
+    {
+        $deleted = array();
+        if ($keep < 1) {
+            return $deleted;
+        }
+        $own = ($type === 'zip')
+            ? '/_\d{4}-\d\d-\d\d-\d{6}(_db)?(_\d+)?\.zip$/'
+            : '/^\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d_evobackup[A-Za-z0-9._-]*\.sql(\.gz)?$/';
+        $n = 1;
+        foreach (evb_list_files($dir, $type) as $f) { // newest first
+            if ($f['name'] === $current || !preg_match($own, $f['name'])) {
+                continue;
+            }
+            if (++$n > $keep && @unlink($dir . $f['name'])) {
+                $deleted[] = $f['name'];
+            }
+        }
+        return $deleted;
+    }
+
+    /**
+     * Note, content and type of a .zip, from the comment at the end of the archive
+     *
+     * @param string $path
+     * @return array empty for the archives of the versions before 2.1.0
+     */
+    function evb_zip_info($path)
+    {
+        $size = (int)@filesize($path);
+        $fh = @fopen($path, 'rb');
+        if (!$fh || $size < 22) {
+            return array();
+        }
+        fseek($fh, max(0, $size - 65557));
+        $tail = (string)stream_get_contents($fh);
+        fclose($fh);
+        $p = strrpos($tail, '{"evobackup":');
+        if ($p === false || substr($tail, $p - 22, 4) !== "PK\5\6") {
+            return array();
+        }
+        $info = json_decode(substr($tail, $p), true);
+        return is_array($info) ? $info : array();
+    }
+
+    /**
+     * Description, note and number of tables of a .sql, from its first lines
+     * (also for the files of AutoSnapshot and of the Backup Manager)
+     *
+     * @param string $path
+     * @return array
+     */
+    function evb_sql_info($path)
+    {
+        $info = array();
+        $head = EvoBackupImporter::head($path);
+        foreach (array('description' => 'Description', 'note' => 'Note', 'tables' => 'Tables', 'extra' => 'Other tables') as $key => $label) {
+            if (preg_match('/^(?:#|--) ' . $label . ': *(\S.*)$/m', $head, $m)) {
+                $info[$key] = trim($m[1]);
+            }
+        }
+        return $info;
+    }
+
+    /**
+     * Tables that match the configuration: names separated by commas, * = any characters
+     *
+     * @param string $setting
+     * @param array $names
+     * @return array
+     */
+    function evb_match_tables($setting, array $names)
+    {
+        $found = array();
+        foreach (preg_split('/[\s,]+/', $setting, -1, PREG_SPLIT_NO_EMPTY) as $x) {
+            $re = '/^' . str_replace('\*', '.*', preg_quote($x, '/')) . '$/Ds';
+            foreach ($names as $name) {
+                if (preg_match($re, (string)$name)) {
+                    $found[(string)$name] = true;
+                }
+            }
+        }
+        return array_map('strval', array_keys($found));
+    }
+
+    /**
+     * @param string $note
+     * @return string one line, up to 200 characters
+     */
+    function evb_note($note)
+    {
+        $note = trim((string)preg_replace('/[\s\x00-\x1f]+/u', ' ', (string)$note));
+        return preg_match('/^.{0,200}/us', $note, $m) ? trim($m[0]) : '';
+    }
+
+    /**
+     * Folders and files of the site that can be added to the archive, read from the
+     * disk. "path/*" = only the files directly inside that folder.
+     *
+     * @param string $base
+     * @param string $core Evo 3 core folder relative to the site root ('' on 1.4)
+     * @param array $custom customfold1..5 values
+     * @param array $hidden absolute paths (with trailing slash) not listed: backup and extract folders
+     * @return array group => path => presets (array of light, medium, full), link (bool)
+     */
+    function evb_items($base, $core, array $custom, array $hidden)
+    {
+        $mgr = defined('MGR_DIR') ? trim(MGR_DIR, '/') : 'manager';
+        $all = array('light', 'medium', 'full');
+        $medium = array('medium', 'full');
+        $full = array('full');
+        $groups = array('assets' => array(), 'manager' => array(), 'core' => array(), 'root' => array(), 'other' => array(), 'custom' => array());
+
+        $list = function ($rel) use ($base, $hidden) {
+            $dirs = array();
+            $files = array();
+            $dir = $base . ($rel === '' ? '' : $rel . '/');
+            foreach ((array)@scandir($dir) as $f) {
+                $f = (string)$f;
+                if ($f === '' || $f === '.' || $f === '..' || $f === '.git' || $f === '.svn') {
+                    continue;
+                }
+                if (is_dir($dir . $f)) {
+                    if (!in_array($dir . $f . '/', $hidden, true)) {
+                        $dirs[] = $f;
+                    }
+                } else {
+                    $files[] = $f;
+                }
+            }
+            natcasesort($dirs);
+            natcasesort($files);
+            return array($dirs, $files);
+        };
+        $add = function ($group, $path, array $presets) use (&$groups, $base) {
+            $groups[$group][$path] = array('presets' => $presets, 'link' => is_link($base . $path));
+        };
+
+        // assets: a folder that is not part of Evolution holds content of the site
+        list($dirs, $files) = $list('assets');
+        $elements = array('modules', 'plugins', 'snippets', 'tvs', 'lib', 'js', 'vendor');
+        $system = array('.thumbs', 'backup', 'cache', 'captcha', 'docs', 'export', 'fonts', 'import', 'site');
+        foreach ($dirs as $d) {
+            $add('assets', 'assets/' . $d, in_array($d, $elements, true) ? $medium : (in_array($d, $system, true) ? $full : $all));
+        }
+        if (count($files)) {
+            $add('assets', 'assets/*', $all);
+        }
+
+        // manager
+        list($dirs, $files) = $list($mgr);
+        if (is_file($base . $mgr . '/includes/config.inc.php')) {
+            $add('manager', $mgr . '/includes/config.inc.php', array('medium'));
+        }
+        foreach ($dirs as $d) {
+            $add('manager', $mgr . '/' . $d, $full);
+        }
+        if (count($files)) {
+            $add('manager', $mgr . '/*', $full);
+        }
+
+        // Evo 3: core
+        if ($core !== '') {
+            list($dirs, $files) = $list($core);
+            foreach ($dirs as $d) {
+                $add('core', $core . '/' . $d, ($d === 'config' || $d === 'custom') ? $medium : $full);
+            }
+            if (count($files)) {
+                $add('core', $core . '/*', $medium);
+            }
+        }
+
+        // site root: files and folders of Evolution, then the other folders
+        list($dirs, $files) = $list('');
+        foreach ($dirs as $d) {
+            if ($d === 'assets' || $d === $mgr || $d === $core) {
+                continue;
+            }
+            if ($d === 'views') {
+                $add('root', $d, $all);
+            } elseif ($d === 'vendor' || $d === 'temp') {
+                $add('root', $d, $full);
+            } else {
+                $add('other', $d, array());
+            }
+        }
+        foreach ($files as $f) {
+            if (in_array($f, array('.env', 'config.php', 'robots.txt'), true)) {
+                $add('root', $f, $medium);
+            } else {
+                // old archives, dumps and logs forgotten in the root: only by hand
+                $add('root', $f, preg_match('/(\.(zip|gz|tgz|tar|rar|7z|sql|log)|_log)$/i', $f) ? array() : $full);
+            }
+        }
+
+        // module configuration: only inside the site root
+        $realBase = rtrim(str_replace('\\', '/', (string)realpath($base)), '/') . '/';
+        foreach ($custom as $rel) {
+            $rel = trim(str_replace('\\', '/', (string)$rel), '/ ');
+            if ($rel === '') {
+                continue;
+            }
+            unset($groups['other'][$rel]); // listed with the custom folders
+            foreach ($groups as $g => $items) {
+                if (isset($items[$rel])) {
+                    $groups[$g][$rel]['presets'] = array_values(array_unique(array_merge($items[$rel]['presets'], $full)));
+                    continue 2;
+                }
+            }
+            $real = realpath($base . $rel);
+            if ($real !== false && strpos(str_replace('\\', '/', $real), $realBase) === 0) {
+                $add('custom', substr(str_replace('\\', '/', $real), strlen($realBase)), $full);
+            }
+        }
+        return array_filter($groups);
+    }
+
+    /**
+     * Items sent by the form: only those really listed
+     *
+     * @param mixed $post
+     * @param array $groups evb_items()
+     * @return array
+     */
+    function evb_selected_items($post, array $groups)
+    {
+        $selected = array();
+        $post = is_array($post) ? array_filter($post, 'is_string') : array();
+        foreach ($groups as $items) {
+            foreach ($items as $path => $item) {
+                if (!$item['link'] && in_array((string)$path, $post, true)) {
+                    $selected[] = (string)$path;
+                }
+            }
+        }
+        return $selected;
+    }
+
+    /**
+     * Absolute paths of the selected items, without what is already inside another one
+     *
+     * @param array $items
+     * @param string $base
+     * @return array
+     */
+    function evb_item_paths(array $items, $base)
+    {
+        $paths = array();
+        foreach ($items as $item) {
+            foreach ($items as $other) {
+                if (strpos($item, $other . '/') === 0) {
+                    continue 2;
+                }
+            }
+            if (substr($item, -2) === '/*') {
+                $dir = $base . substr($item, 0, -1);
+                foreach ((array)@scandir($dir) as $f) {
+                    if (is_file($dir . $f)) {
+                        $paths[] = $dir . $f;
+                    }
+                }
+            } else {
+                $paths[] = $base . $item;
+            }
+        }
+        return $paths;
+    }
+
+    /**
+     * Preset with exactly these items
+     *
+     * @param array $selected
+     * @param array $groups
+     * @return string light, medium, full or custom
+     */
+    function evb_preset(array $selected, array $groups)
+    {
+        foreach (array('light', 'medium', 'full') as $preset) {
+            $want = array();
+            foreach ($groups as $items) {
+                foreach ($items as $path => $item) {
+                    if (!$item['link'] && in_array($preset, $item['presets'], true)) {
+                        $want[] = (string)$path;
+                    }
+                }
+            }
+            if (count($want) === count($selected) && !array_diff($want, $selected)) {
+                return $preset;
+            }
+        }
+        return 'custom';
+    }
+
+    /**
+     * Result of a backup: name, download button, details
      *
      * @return string
      */
-    function evb_page($modx, array $l, $body, array $messages, $moduleId, $version = '')
+    function evb_done_message($title, $url, $file, $type, array $lines, array $l)
     {
-        $charset = (string)evb_cfg($modx, 'modx_charset', 'UTF-8');
+        $html = '<b>' . evb_h($title) . '</b><br />' . evb_h($file);
+        foreach ($lines as $line) {
+            $html .= '<br />' . evb_h($line);
+        }
+        return $html . '<br /><a href="' . evb_h(evb_download_url($url, $file, $type)) . '"><i class="fa fa-download"></i> ' . evb_h($l['download_backup']) . '</a>';
+    }
+
+    /**
+     * Full page of the module
+     *
+     * @param array $tabs tab => array(icon, title), empty without permission
+     * @return string
+     */
+    function evb_page($modx, array $l, $body, array $messages, $moduleId, $version, $url = '', $tab = '', array $tabs = array())
+    {
         $theme = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)evb_cfg($modx, 'manager_theme', 'default'));
         $evtOut = $modx->invokeEvent('OnManagerMainFrameHeaderHTMLBlock');
         $headerBlock = is_array($evtOut) ? implode("\n", $evtOut) : '';
-        $js = json_encode((string)$l['Processing_Backup']);
+        $assets = '../assets/modules/evobackup/';
+        $dir = dirname(__DIR__) . '/';
+        // the date of the files in the URL: an updated module is never served from the browser cache
+        $cssV = $version . '-' . @filemtime($dir . 'css/style.css');
+        $jsV = $version . '-' . @filemtime($dir . 'js/evobackup.js');
+        $mode = evb_h(evb_theme_mode($modx));
 
-        $msgHtml = '';
-        foreach ($messages as $m) {
-            $class = ($m[0] === 'success') ? 'success' : 'alert';
-            $msgHtml .= '<div class="' . $class . '"><span class="closebtn" onclick="this.parentElement.style.display=\'none\';">&times;</span>' . $m[1] . '</div>';
-        }
-        $config = '';
-        if ($moduleId && ($modx->hasPermission('edit_module') || $modx->hasPermission('new_module'))) {
-            $config = '<li id="Button6"><a href="index.php?a=108&id=' . (int)$moduleId . '"><i class="fa fa-cog"></i> ' . evb_h($l['settings_module']) . '</a></li>';
-        }
-        $v = '?v=' . rawurlencode($version);
-
-        return '<!DOCTYPE html>
-<html>
+        $out = '<!DOCTYPE html>
+<html class="' . $mode . '">
 <head>
-<title>EvoBackup</title>
-<meta http-equiv="Content-Type" content="text/html; charset=' . evb_h($charset) . '" />
-<link rel="stylesheet" type="text/css" href="media/style/' . $theme . '/style.css" />
-<link rel="stylesheet" type="text/css" href="../assets/modules/evobackup/css/style1.3.css' . $v . '" />
-<link rel="stylesheet" href="media/style/common/font-awesome/css/font-awesome.min.css" />
-<script src="../assets/modules/evobackup/js/jquery.min.js"></script>
-<script src="../assets/modules/evobackup/js/tabpane.js"></script>
-<script src="../assets/modules/evobackup/js/stupidtable.min.js"></script>
-<script src="../assets/modules/evobackup/js/evobackup.js' . $v . '"></script>
-<script>var evbProcessing = ' . $js . ';</script>
-<style>
-/* Evo 1.4 and 3.x load Font Awesome 5 (solid icons need weight 900); FontAwesome = 4.x fallback */
-th[data-sort]{cursor:pointer;white-space:nowrap}
-th[data-sort]:after{font-family:"Font Awesome 5 Free","FontAwesome";font-weight:900;content:"\f0dc";padding-left:5px;color:#c8c8c8}
-th.sorting-desc:after{content:"\f0dd";color:#d9534f}
-th.sorting-asc:after{content:"\f0de";color:#d9534f}
-</style>
+    <meta charset="UTF-8" />
+    <title>EvoBackup</title>
+    <link rel="stylesheet" type="text/css" href="media/style/' . $theme . '/style.css" />
+    <link rel="stylesheet" type="text/css" href="' . evb_h($assets . 'css/style.css?v=' . $cssV) . '" />
+    <script>try { if (localStorage.getItem("evobackup_help") === "0") { document.documentElement.classList.add("evb-nohelp"); } } catch (e) {}</script>
+    <script src="' . evb_h($assets . 'js/evobackup.js?v=' . $jsV) . '" defer></script>
 </head>
-<body class="' . evb_h(evb_theme_mode($modx)) . '">
+<body class="' . $mode . '">
 ' . $headerBlock . '
-<h1 class="pagetitle">
-  <span class="pagetitle-icon"><i class="fa fa-download"></i></span>
-  <span class="pagetitle-text">' . evb_h($l['modulename']) . ($version !== '' ? ' v' . evb_h($version) : '') . '</span>
-</h1>
-<div id="actions">
-  <ul class="actionButtons">
-    ' . $config . '
-    <li id="Button9"><a href="#" class="all-help"><i class="fa fa-question-circle"></i> ' . evb_h($l['help']) . '</a></li>
-    <li id="Button5"><a href="index.php?a=2">' . evb_h($l['close']) . '</a></li>
-  </ul>
-</div>
-<div class="sectionBody">
-<div class="message">' . $msgHtml . '</div>
-' . $body . '
-</div>
-</body>
-</html>';
+<h1><i class="fa fa-download"></i> EvoBackup <small>' . evb_h($version) . '</small></h1>
+<div id="actions"><div class="btn-group">';
+        if ($moduleId && ($modx->hasPermission('edit_module') || $modx->hasPermission('new_module'))) {
+            $out .= '
+    <a class="btn btn-secondary" href="index.php?a=108&amp;id=' . (int)$moduleId . '" title="' . evb_h($l['settings_module']) . '"><i class="fa fa-cog"></i><span>' . evb_h($l['settings_module']) . '</span></a>';
+        }
+        // the Help tab has a checkbox for it
+        if (count($tabs) && $tab !== 'help') {
+            $out .= '
+    <button type="button" class="btn btn-secondary" id="evbHelpToggle" title="' . evb_h($l['help_page']) . '" aria-controls="evbHelp" aria-expanded="true"><i class="fa fa-question-circle"></i><span>' . evb_h($l['help_page']) . '</span></button>';
+        }
+        $out .= '
+    <a class="btn btn-secondary" href="index.php?a=106"><i class="fa fa-times-circle"></i><span>' . evb_h($l['close']) . '</span></a>
+</div></div>
+<div id="evbMessages" aria-live="polite">';
+        foreach ($messages as $m) {
+            $out .= '<div class="evb-msg evb-msg-' . evb_h($m[0]) . '"><button type="button" class="evb-close" onclick="this.parentElement.style.display=\'none\';" aria-label="&times;">&times;</button>' . $m[1] . '</div>';
+        }
+        $out .= '</div>
+<div class="evb-msg evb-msg-busy" id="evbBusy" hidden><i class="fa fa-spinner fa-spin"></i> ' . evb_h($l['Processing_Backup']) . '</div>
+<div class="sectionBody evb">';
+        // not the .tab-pane of the manager: its script would rebuild the tabs
+        if (count($tabs)) {
+            $out .= '<nav class="evb-tabs">';
+            foreach ($tabs as $t => $x) {
+                $out .= '<a' . ($t === $tab ? ' class="evb-tab-on" aria-current="page"' : '') . ' href="' . evb_h($url . '&evb_tab=' . $t) . '"><i class="fa ' . $x[0] . '"></i> ' . evb_h($x[1]) . '</a>';
+            }
+            $out .= '</nav>';
+        }
+        return $out . $body . '</div></body></html>';
     }
 }

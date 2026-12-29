@@ -1,0 +1,157 @@
+/* EvoBackup 2.1.0 - same look, sizes and spaces as AdvancedUserManager, ElementCleaner and MakeExtras */
+body {
+    --evb-card: #fff; --evb-text: #2f3640; --evb-line: #e3e7ec; --evb-field: #fff; --evb-field-line: #ced4da;
+    --evb-soft: #f3f6f9; --evb-accent: #0b6fc2; --evb-accent-soft: #e5f1fb; --evb-muted: #667080;
+    --evb-warn: #fdf4e0; --evb-warn-line: #ecd197; --evb-warn-text: #6e4b00;
+}
+body.darkness {
+    --evb-card: #282c33; --evb-text: #d5d9df; --evb-line: #3a4049; --evb-field: #1f2228; --evb-field-line: #454c57;
+    --evb-soft: #30353d; --evb-accent: #6db5f2; --evb-accent-soft: #25394c; --evb-muted: #a3a9b3;
+    --evb-warn: #3a301a; --evb-warn-line: #6d5826; --evb-warn-text: #f0d79c;
+}
+body > h1 {margin: 0 20px 15px; padding: 12px 0 13px;}
+body > h1 small {margin-left: 6px; font-size: 12px;}
+.evb {padding: 0 20px 30px; color: var(--evb-text); font-size: 13px; line-height: 1.5; background: transparent !important; border: 0 !important; box-shadow: none !important;}
+.evb [hidden] {display: none !important;}
+.evb a:not(.btn) {color: var(--evb-accent);}
+.evb label {margin: 0; cursor: pointer;}
+.evb small {display: block; line-height: 1.3; color: var(--evb-muted);}
+.evb-info {font-size: 11px; color: var(--evb-muted);}
+.evb-right {display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-left: auto;}
+.evb-card {padding: 16px; margin-bottom: 16px; border: 1px solid var(--evb-line); border-radius: 4px; background: var(--evb-card);}
+.evb-msg {padding: 10px 14px; margin: 0 20px 8px; border-radius: 4px; color: #fff; background: #c2352b; font-size: 13px;}
+.evb-msg-success {background: #2b7a3d;}
+.evb-msg a {color: #fff; text-decoration: underline;}
+.evb-msg .evb-close {float: right; margin: -4px -8px 0 12px; padding: 0 8px !important; border: 0 !important; background: none !important; box-shadow: none !important; color: #fff !important; font-size: 22px; line-height: 28px; cursor: pointer;}
+
+
+/* tabs: attached to the first card, like the ones of the manager */
+.evb-tabs {position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 0 4px; margin: 0 0 -1px;}
+.evb .evb-tabs a {height: 38px; padding: 0 14px; line-height: 36px; border: 1px solid transparent; border-radius: 4px 4px 0 0; font-size: 13px; text-decoration: none; color: var(--evb-text); opacity: .8;}
+.evb .evb-tabs a:hover {opacity: 1; background: var(--evb-soft);}
+.evb .evb-tabs a.evb-tab-on {font-weight: 600; opacity: 1; border-color: var(--evb-line); border-bottom: 0; background: var(--evb-card);}
+.evb-tabs + .evb-card, .evb-tabs + form > .evb-card:first-of-type {border-top-left-radius: 0;}
+.evb-tabs .fa {margin-right: 2px;}
+
+/* fields and buttons */
+.evb .form-control {width: 100%; height: 40px; padding: 0 12px; font-size: 14px; border: 1px solid var(--evb-field-line); border-radius: 4px; color: var(--evb-text); background-color: var(--evb-field); box-shadow: none;}
+.evb .form-control:focus {border-color: #3b97e0; box-shadow: 0 0 0 3px rgba(59, 151, 224, .25); outline: 0;}
+.evb .form-control::placeholder {color: var(--evb-text); opacity: .5;}
+.evb .btn {display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 40px; padding: 4px 14px; font-size: 13px; line-height: 1.3; border-radius: 4px;}
+.evb .btn-sm {min-height: 30px; padding: 3px 10px;}
+/* !important: the dark theme of the manager repaints focused and disabled buttons */
+.evb .btn-secondary {color: var(--evb-text) !important; background: var(--evb-field) !important; border: 1px solid var(--evb-field-line) !important;}
+.evb .btn-secondary:hover {background: var(--evb-soft) !important;}
+.evb .btn-primary {color: #fff !important; background: #0b6fc2 !important; border-color: #0b6fc2 !important;}
+.evb .btn-danger {color: #fff !important; background: #c2352b !important; border-color: #c2352b !important;}
+.evb .btn-danger .fa, .evb .btn-primary .fa {color: inherit;}
+.evb .btn-primary:hover, .evb .btn-danger:hover {filter: brightness(1.12);}
+.evb .btn:disabled, .evb .btn.disabled {opacity: .45; pointer-events: none;}
+.evb .btn:focus-visible, .evb a:focus-visible, .evb .evb-arrow:focus-visible {outline: 3px solid rgba(59, 151, 224, .6); outline-offset: 2px;}
+.evb input[type=checkbox] {flex: none; margin: 0 3px 0 0; vertical-align: -2px; cursor: pointer;}
+.darkness .evb input[type=checkbox]:disabled {opacity: .25;}
+
+
+/* filters */
+.evb-field > label:first-child, .evb-label {display: block; margin: 0 0 4px; font-weight: 600;}
+.evb-field > .btn {width: 100%;}
+.evb .evb-check-label {display: block; margin: 5px 0 0;}
+
+.evb-count {display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--evb-accent-soft); font-size: 11px; font-weight: 400; line-height: 18px; text-align: center; white-space: nowrap;}
+.evb-bar {position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0 8px; padding: 8px 0; border-top: 1px solid var(--evb-line); border-bottom: 1px solid var(--evb-line); background: var(--evb-card);}
+.evb-bar b {font-size: 1.2em;}
+
+/* categories: the accordion of MakeExtras */
+.evb-cat {margin-bottom: 6px; border: 1px solid var(--evb-line); border-left: 3px solid var(--evb-line); border-radius: 4px;}
+.evb-cat.evb-has-sel {border-left-color: var(--evb-accent);}
+.evb-cat-head {display: flex; align-items: center; gap: 6px; padding: 9px 12px; cursor: pointer; user-select: none;}
+.evb-cat-head:hover {background: var(--evb-accent-soft);}
+.evb-cat-name {flex: 1 1 auto;}
+.evb .evb-arrow {margin: 0; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; color: var(--evb-muted) !important; font-size: 13px; line-height: 1; cursor: pointer;}
+.evb-has-sel .evb-cat-n {background: #0b6fc2; color: #fff;}
+.evb-closed .evb-cat-body {display: none;}
+.evb-lock {width: 14px; line-height: 14px; text-align: center; color: var(--evb-muted);}
+
+/* summary before deleting, backups */
+.evb .table-responsive {border: 1px solid var(--evb-line); border-radius: 4px; overflow-x: auto;}
+.evb table.evb-table {width: 100%; margin: 0; border: 0; border-collapse: collapse; color: var(--evb-text); background: transparent;}
+.evb .evb-table td {padding: 9px 14px; font-size: 13px; vertical-align: top; border: 0; border-top: 1px solid var(--evb-line); background: transparent; overflow-wrap: anywhere;}
+.evb .evb-table tr:first-child td {border-top: 0;}
+.evb-actions {text-align: right;}
+.evb .btn-success {color: #fff !important; background: #2b7a3d !important; border-color: #2b7a3d !important;}
+.evb .btn-success .fa {color: inherit;}
+.evb .btn-success:hover {filter: brightness(1.12);}
+.evb-card h3 {margin: 16px 0 6px; font-size: 14px; font-weight: 600; color: inherit;}
+.evb-card h3:first-child {margin-top: 0;}
+.evb-msg-busy {background: #0b6fc2;}
+
+/* type of backup and options */
+.evb-presets {display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; margin-bottom: 12px;}
+.evb .evb-radio {display: block; margin: 0; padding: 9px 12px; border: 1px solid var(--evb-line); border-radius: 4px;}
+.evb-radio:hover {background: var(--evb-accent-soft);}
+.evb-radio input {margin: 0 3px 0 0; vertical-align: -2px;}
+.evb-radio:has(input:checked) {border-color: var(--evb-accent); background: var(--evb-accent-soft);}
+.evb-radio small {margin-top: 2px; padding-left: 20px;}
+.evb-options {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px;}
+
+/* folders */
+.evb-bar {margin-top: 0; padding-top: 0; border-top: 0;}
+.evb-cat-head .evb-arrow .fa {transform: rotate(90deg);}
+.evb-closed .evb-arrow .fa {transform: none;}
+.evb-cat-body {padding: 10px 12px 10px 34px; border-top: 1px solid var(--evb-line);}
+.evb-cat-body ul {display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 2px 30px; margin: 0; padding: 0; list-style: none;}
+.evb-cat-body li {overflow-wrap: anywhere;}
+.evb-note {margin: 0 0 10px; color: var(--evb-muted);}
+
+/* lists */
+.evb-toolbar {display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 12px;}
+.evb-toolbar:not(:has(*)) {display: none;}
+.evb .evb-toolbar .form-control {width: 300px;}
+.evb .evb-table th {padding: 9px 14px; font-size: 13px !important; font-weight: 600; letter-spacing: normal; text-align: left; text-transform: none !important; white-space: nowrap; border: 0 !important; color: var(--evb-text); background: var(--evb-soft);}
+.evb .evb-table tbody tr {background: transparent !important;}
+.evb .evb-table tbody tr:hover, .evb .evb-table tbody tr.evb-sel {background: var(--evb-accent-soft) !important;}
+.evb .evb-sort {margin: 0; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; color: inherit !important; font: inherit; cursor: pointer;}
+.evb-sort::after {content: "\2195"; margin-left: 5px; opacity: .4;}
+[aria-sort=ascending] .evb-sort::after {content: "\2191"; opacity: 1;}
+[aria-sort=descending] .evb-sort::after {content: "\2193"; opacity: 1;}
+.evb-c {width: 1%;}
+.evb .evb-c input {margin: 0; vertical-align: middle;}
+.evb-nowrap, .evb-actions {white-space: nowrap;}
+.evb-filenote {display: block;}
+.evb details summary {display: inline-block; cursor: pointer; color: var(--evb-accent); font-size: 11px;}
+.evb-empty {margin: 0; padding: 26px 0; text-align: center; color: var(--evb-muted);}
+.evb-helpbox {margin: 0 0 16px; padding: 10px 14px; border-radius: 4px; background: var(--evb-accent-soft);}
+.evb-nohelp .evb-helpbox {display: none;}
+.evb .evb-help {margin: 0; padding: 0; list-style: none;}
+.evb-help li {margin-bottom: 4px; overflow-wrap: anywhere;}
+.evb-help li:last-child {margin-bottom: 0;}
+#actions .btn .fa-cog, #actions .btn .fa-question-circle {display: inline-block !important; margin-right: 4px;}
+@media (max-width: 840px) {#actions .btn .fa-cog, #actions .btn .fa-question-circle {margin-right: 0;}}
+.evb .evb-card > h2 {margin: 0 0 12px; padding: 0; border: 0; font-size: 16px; font-weight: 600; line-height: 1.5; color: inherit; background: none;}
+/* like the help icons of the manager: pale until the pointer is on it */
+.evb .evb-help-icon {margin: 0 0 0 4px; padding: 0 4px !important; border: 0 !important; border-radius: 4px; background: none !important; box-shadow: none !important; color: inherit !important; font-size: 14px; line-height: 24px; vertical-align: top; cursor: pointer;}
+.evb-help-icon .fa {opacity: .15;}
+.evb-help-icon:hover .fa, .evb-help-icon:focus-visible .fa {opacity: 1;}
+.evb .evb-help-icon:focus:not(:focus-visible) {outline: 0 !important;}
+.evb .evb-help-icon:focus-visible {outline: 3px solid rgba(59, 151, 224, .6);}
+.evb .evb-doc h3 {margin-top: 24px;}
+.evb .evb-doc h2 + h3 {margin-top: 0;}
+.evb .evb-doc p {margin: 0 0 8px; max-width: 900px;}
+.evb .evb-doc ul, .evb .evb-doc ol {margin: 0; padding-left: 20px;}
+.evb .evb-doc ul > li {list-style: disc;}
+.evb .evb-doc ol > li {list-style: decimal;}
+.evb .evb-doc li {margin-bottom: 6px; max-width: 900px; overflow-wrap: anywhere;}
+.evb-doc-table {overflow-x: auto; border: 1px solid var(--evb-line); border-radius: 4px;}
+.evb .evb-doc-table td {min-width: 110px;}
+.evb .evb-doc-table td[rowspan] {min-width: 240px;}
+.evb .evb-doc-table tbody tr:hover {background: transparent !important;}
+.evb .evb-doc-table tbody tr:first-child td {border-top: 1px solid var(--evb-line);}
+.evb .evb-doc-table tr:not(:first-child) td {border-top: 0; padding-top: 0;}
+@media (max-width: 1000px) {.evb-presets, .evb-options {grid-template-columns: minmax(0, 1fr);}}
+@media (max-width: 600px) {
+    .evb {padding: 0 10px 24px;}
+    .evb-card {padding: 12px;}
+    .evb-cat-body {padding-left: 12px;}
+    .evb-cat-body ul {grid-template-columns: minmax(0, 1fr);}
+    .evb .evb-toolbar .form-control {width: 100%;}
+}
